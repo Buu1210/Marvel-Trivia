@@ -8,7 +8,7 @@
 | **Lenguaje** | Python 3 |
 | **Interfaz** | Web local con Flask (HTML, CSS y JavaScript) |
 | **Datos** | Archivos JSON (`data/preguntas.json`, `data/historial.json`) |
-| **Integrantes y aportes** | *(pendiente)* |
+| **Integrantes y aportes** | Zaira Ramirez Mejia, Juan Fernando Sanchez, Juan Jose Herrera |
 
 ---
 
