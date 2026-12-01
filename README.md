@@ -122,7 +122,7 @@ reloj      = 1 + segundos_restantes / 60 con la carta Contrarreloj, si no 1
 
 ## 5. Modo Clásico
 
-Usa el mismo banco y la misma progresión de dificultad, pero **sin comodines ni cartas** y siempre con 4 opciones. Cada acierto vale **10 puntos** y cada error 0, con un puntaje final entre 0 y 100. Este es el modo que se evalúa con las pruebas P1–P7 y U1–U3.
+Usa el mismo banco y la misma progresión de dificultad, pero **sin cartas** y siempre con 4 opciones. Cada acierto vale **10 puntos** y cada error 0, con un puntaje final entre 0 y 100. Este es el modo que se evalúa con las pruebas P1–P7 y U1–U3.
 
 ## 6. Historial y clasificación
 
