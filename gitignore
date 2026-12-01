@@ -1,0 +1,23 @@
+# Entorno virtual (las librerías se reinstalan con requirements.txt)
+venv/
+.venv/
+env/
+
+# Archivos que Python genera al ejecutar
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Configuración personal del editor
+.vscode/
+.idea/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Historial de partidas local de cada integrante
+data/historial.json
+
+# Archivos de entrega
+*.zip
