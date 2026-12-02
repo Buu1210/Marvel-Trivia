@@ -66,3 +66,19 @@ def test_clasificacion_separa_por_modo():
     ]
     top = clasificacion(historial, "clasico")
     assert len(top) == 1 and top[0]["puntaje"] == 70
+
+def test_fallo_al_escribir_lanza_error_y_conserva_historial(tmp_path, monkeypatch):
+    ruta = tmp_path / "historial.json"
+    guardar_partida(ruta, "Luna", "clasico", 7, 3, 70)
+    contenido_original = ruta.read_text(encoding="utf-8")
+
+    def falla_al_reemplazar(origen, destino):
+        raise OSError("Disco lleno (simulado)")
+
+    monkeypatch.setattr("juego.historial.os.replace", falla_al_reemplazar)
+
+    with pytest.raises(HistorialError):
+        guardar_partida(ruta, "Sol", "clasico", 9, 1, 90)
+
+    assert ruta.read_text(encoding="utf-8") == contenido_original
+    assert not (tmp_path / "historial.json.tmp").exists()
