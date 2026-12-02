@@ -12,7 +12,7 @@ const botonesModo = [
   document.querySelector("#plus"),
 ];
 
-const urlBanco = new URL("../data/preguntas.json", document.currentScript.src);
+const urlBanco = "/api/preguntas-demo";
 
 const formulario = document.querySelector("#form_pregunta");
 const enunciado = document.querySelector("#enunciado");
