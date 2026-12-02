@@ -1,0 +1,362 @@
+[
+  {
+    "id": "F01",
+    "dificultad": "facil",
+    "enunciado": "¿Cuál de estos superhéroes hace parte de Marvel?",
+    "opciones": [
+      "Batman",
+      "Profesor Súper O",
+      "Aquaman",
+      "Spider-Man"
+    ],
+    "correcta": 3,
+    "extras": [
+      "Flash",
+      "Sevichica"
+    ],
+    "pista_texto": "Un gran poder conlleva una gran responsabilidad.",
+    "pista_imagen": "img/F01.png"
+  },
+  {
+    "id": "F02",
+    "dificultad": "facil",
+    "enunciado": "¿Cuántos ojos tiene Ojo de Halcón?",
+    "opciones": [
+      "Un solo ojo, y de halcón",
+      "Dos ojos normales",
+      "Dos ojos: uno de halcón y otro normal",
+      "Dos ojos, y los dos son de halcón"
+    ],
+    "correcta": 1,
+    "extras": [
+      "Un ojo normal y otro biónico",
+      "Dos ojos normales, pero de diferente color"
+    ],
+    "pista_texto": "Es un humano sin modificaciones.",
+    "pista_imagen": "img/F02.png"
+  },
+  {
+    "id": "F03",
+    "dificultad": "facil",
+    "enunciado": "¿Quién es el villano más icónico del Capitán América?",
+    "opciones": [
+      "Red Skull",
+      "Soldado del Invierno",
+      "Barón Zemo",
+      "Spider-Man"
+    ],
+    "correcta": 0,
+    "extras": [
+      "Cíclope",
+      "Abelardo"
+    ],
+    "pista_texto": "Está al mando de Hydra.",
+    "pista_imagen": "img/F03.png"
+  },
+  {
+    "id": "F04",
+    "dificultad": "facil",
+    "enunciado": "¿Cuál de estos no es un mutante?",
+    "opciones": [
+      "Coloso",
+      "Cíclope",
+      "Deadpool",
+      "Wolverine"
+    ],
+    "correcta": 2,
+    "extras": [
+      "Tormenta",
+      "Darwin"
+    ],
+    "pista_texto": "Cáncer.",
+    "pista_imagen": "img/F04.png"
+  },
+  {
+    "id": "F05",
+    "dificultad": "facil",
+    "enunciado": "¿Cuál de estos personajes no posee ningún superpoder?",
+    "opciones": [
+      "Viuda Negra",
+      "Capitán América",
+      "Nick Fury",
+      "Thor"
+    ],
+    "correcta": 2,
+    "extras": [
+      "Hulk",
+      "La Cosa"
+    ],
+    "pista_texto": "Es el espía: sus secretos tienen secretos.",
+    "pista_imagen": "img/F05.png"
+  },
+  {
+    "id": "I01",
+    "dificultad": "intermedia",
+    "enunciado": "¿Cuántos personajes en el UCM son dignos de levantar el martillo de Thor?",
+    "opciones": [
+      "4",
+      "2",
+      "1",
+      "5"
+    ],
+    "correcta": 0,
+    "extras": [
+      "0",
+      "3"
+    ],
+    "pista_texto": "Además de Thor, existen otros personajes dignos de levantarlo.",
+    "pista_imagen": "img/I01.png"
+  },
+  {
+    "id": "I02",
+    "dificultad": "intermedia",
+    "enunciado": "¿Cuál fue la primera aparición del simbionte en el cine?",
+    "opciones": [
+      "Venom",
+      "Spider-Man 3",
+      "Los Vengadores",
+      "Doctor Strange"
+    ],
+    "correcta": 1,
+    "extras": [
+      "Spider-Man: Sin camino a casa",
+      "Spider-Man 2"
+    ],
+    "pista_texto": "Tobey Maguire protagonizó la película.",
+    "pista_imagen": "img/I02.png"
+  },
+  {
+    "id": "I03",
+    "dificultad": "intermedia",
+    "enunciado": "¿Cuál es la debilidad de Mr. Fantástico?",
+    "opciones": [
+      "Frío",
+      "Calor",
+      "Luz",
+      "Amor"
+    ],
+    "correcta": 0,
+    "extras": [
+      "Radiación",
+      "Thor"
+    ],
+    "pista_texto": "Dependiendo de la variación energética, la goma pierde sus capacidades elásticas.",
+    "pista_imagen": "img/I03.png"
+  },
+  {
+    "id": "I04",
+    "dificultad": "intermedia",
+    "enunciado": "¿Qué nombre adquiere Ojo de Halcón después de los sucesos de Infinity War?",
+    "opciones": [
+      "Legolas",
+      "Deatheye",
+      "Nighthawk",
+      "Ronin"
+    ],
+    "correcta": 3,
+    "extras": [
+      "Supersoldado",
+      "Demacia"
+    ],
+    "pista_texto": "Asia.",
+    "pista_imagen": "img/I04.png"
+  },
+  {
+    "id": "I05",
+    "dificultad": "intermedia",
+    "enunciado": "En Días del futuro pasado, ¿quién elimina a los X-Men?",
+    "opciones": [
+      "Los Centinelas",
+      "El Gobierno",
+      "Galactus",
+      "Juggernaut"
+    ],
+    "correcta": 0,
+    "extras": [
+      "Void",
+      "Silver Surfer"
+    ],
+    "pista_texto": "Son robots creados para cazar mutantes.",
+    "pista_imagen": "img/I05.png"
+  },
+  {
+    "id": "D01",
+    "dificultad": "dificil",
+    "enunciado": "¿Cómo se llama la contraparte de Sentry?",
+    "opciones": [
+      "Sun",
+      "Galaxy",
+      "Devorador",
+      "Void"
+    ],
+    "correcta": 3,
+    "extras": [
+      "Xin",
+      "Loki"
+    ],
+    "pista_texto": "Su estado de ánimo puede oscurecer sus intenciones.",
+    "pista_imagen": "img/D01.png"
+  },
+  {
+    "id": "D02",
+    "dificultad": "dificil",
+    "enunciado": "¿En qué armadura de Iron Man se implementó por primera vez la nanotecnología?",
+    "opciones": [
+      "Iron-Spider",
+      "Mark I",
+      "Iron Mark II",
+      "Iron Man MK L"
+    ],
+    "correcta": 3,
+    "extras": [
+      "Mark II",
+      "Iron Man X"
+    ],
+    "pista_texto": "III = 3, 50 = L.",
+    "pista_imagen": "img/D02.png"
+  },
+  {
+    "id": "D03",
+    "dificultad": "dificil",
+    "enunciado": "¿Quién forjó el Mjolnir?",
+    "opciones": [
+      "Eitri, Brok y Buri",
+      "Eitri y Brok",
+      "Los enanos ancianos",
+      "Buri, Brok y Zygarde"
+    ],
+    "correcta": 0,
+    "extras": [
+      "Odín",
+      "Nació de una estrella"
+    ],
+    "pista_texto": "Tres enanos forjaron el martillo a partir del molde de una estrella.",
+    "pista_imagen": "img/D03.png"
+  },
+  {
+    "id": "D04",
+    "dificultad": "dificil",
+    "enunciado": "¿Cuál de estos superhéroes tuvo primero su propio cómic?",
+    "opciones": [
+      "Daredevil",
+      "Iron Man",
+      "Capitán América",
+      "Hulk"
+    ],
+    "correcta": 2,
+    "extras": [
+      "Spider-Man",
+      "Thor"
+    ],
+    "pista_texto": "Vengadores Unidos.",
+    "pista_imagen": "img/D04.png"
+  },
+  {
+    "id": "D05",
+    "dificultad": "dificil",
+    "enunciado": "¿Cuál es el planeta natal de Star-Lord y Drax?",
+    "opciones": [
+      "Kylox",
+      "Marte",
+      "Star-Lord nació en la Tierra y Drax en Marte",
+      "Star-Lord nació en la Tierra y Drax en Kylos"
+    ],
+    "correcta": 3,
+    "extras": [
+      "Ambos nacieron en Venus",
+      "Star-Lord nació en una estrella y Drax en la Tierra"
+    ],
+    "pista_texto": "Definitivamente, uno de ellos nació fuera del sistema solar.",
+    "pista_imagen": "img/D05.png"
+  },
+  {
+    "id": "M01",
+    "dificultad": "muy_dificil",
+    "enunciado": "¿Qué número tenía Rocket cuando era un experimento del Alto Evolucionador?",
+    "opciones": [
+      "R2D2",
+      "11",
+      "89P13",
+      "N238"
+    ],
+    "correcta": 2,
+    "extras": [
+      "°88",
+      "VR239"
+    ],
+    "pista_texto": "Fue el octogésimo noveno experimento.",
+    "pista_imagen": "img/M01.png"
+  },
+  {
+    "id": "M02",
+    "dificultad": "muy_dificil",
+    "enunciado": "¿De qué dimensión proviene Dormammu?",
+    "opciones": [
+      "Dimensión Espejo",
+      "Dimensión Distorsión",
+      "Dimensión Vacía",
+      "Dimensión Oscura"
+    ],
+    "correcta": 3,
+    "extras": [
+      "Dimensión I",
+      "Dimensión Eterna"
+    ],
+    "pista_texto": "El tiempo funciona diferente y predomina una vaga presencia de luz.",
+    "pista_imagen": "img/M02.png"
+  },
+  {
+    "id": "M03",
+    "dificultad": "muy_dificil",
+    "enunciado": "¿Cómo se llama la inteligencia artificial que crea Tony Stark junto a Bruce Banner?",
+    "opciones": [
+      "J.A.R.V.I.S.",
+      "F.R.I.D.A.Y.",
+      "Ultrón",
+      "E.D.I.T.H."
+    ],
+    "correcta": 2,
+    "extras": [
+      "KAREN",
+      "VIERNES"
+    ],
+    "pista_texto": "Fue el villano principal de una película.",
+    "pista_imagen": "img/M03.png"
+  },
+  {
+    "id": "M04",
+    "dificultad": "muy_dificil",
+    "enunciado": "En Civil War, ¿cómo se llama el tratado internacional que obliga a los superhéroes a someterse al control de la ONU?",
+    "opciones": [
+      "Tratado de Washington",
+      "Tratado de Bahamas",
+      "Tratado de Polonia",
+      "Tratado de Sokovia"
+    ],
+    "correcta": 3,
+    "extras": [
+      "Tratado de Doom",
+      "Tratado de Río"
+    ],
+    "pista_texto": "Hace referencia a un país ficticio.",
+    "pista_imagen": "img/M04.png"
+  },
+  {
+    "id": "M05",
+    "dificultad": "muy_dificil",
+    "enunciado": "¿En qué año se fundó SHIELD?",
+    "opciones": [
+      "1949",
+      "2000",
+      "2026",
+      "1830"
+    ],
+    "correcta": 0,
+    "extras": [
+      "2100",
+      "1995"
+    ],
+    "pista_texto": "Fue fundada años después de la Segunda Guerra Mundial.",
+    "pista_imagen": "img/M05.png"
+  }
+]
