@@ -138,7 +138,11 @@
                 alt=""
               />
             </button>
-            <button type="button" data-comodin="texto" aria-label="Pista textual">
+            <button
+              type="button"
+              data-comodin="texto"
+              aria-label="Pista textual"
+            >
               <img
                 src="{{ url_for('static', filename='icons/spiderman.png') }}"
                 width="24"
@@ -146,7 +150,11 @@
                 alt=""
               />
             </button>
-            <button type="button" data-comodin="imagen" aria-label="Pista visual">
+            <button
+              type="button"
+              data-comodin="imagen"
+              aria-label="Pista visual"
+            >
               <img
                 src="{{ url_for('static', filename='icons/cyclops.png') }}"
                 width="24"
@@ -183,6 +191,37 @@
             </ol>
           </aside>
         </div>
+
+        <section
+          id="historial_partida"
+          hidden
+          aria-labelledby="titulo_historial"
+        >
+          <h2 id="titulo_historial">Historial</h2>
+          <p id="resumen_historial"></p>
+
+          <div id="tarjetas_historial"></div>
+
+          <nav class="paginacion_historial" aria-label="Páginas del historial">
+            <button
+              id="historial_anterior"
+              type="button"
+              aria-label="Página anterior"
+            >
+              ‹
+            </button>
+            <span id="pagina_historial" aria-live="polite"></span>
+            <button
+              id="historial_siguiente"
+              type="button"
+              aria-label="Página siguiente"
+            >
+              ›
+            </button>
+          </nav>
+
+          <button id="salir_historial" type="button">Salir</button>
+        </section>
       </section>
 
       <dialog id="ventana_comodin" aria-labelledby="titulo_comodin">
