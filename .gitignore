@@ -18,6 +18,7 @@ Thumbs.db
 
 # Historial de partidas local de cada integrante
 data/historial.json
+data/*.tmp
 
 # Archivos de entrega
 *.zip
