@@ -1,0 +1,506 @@
+const portada = document.querySelector("#portada");
+const usuario = document.querySelector("#usuario");
+const alias = document.querySelector("#alias");
+const tablero = document.querySelector("#preguntas_clasico");
+const cartasPlus = document.querySelector("#cards_plus");
+const aliasPartida = document.querySelector("#alias_partida");
+
+const urlBanco = new URL("../data/preguntas.json", document.currentScript.src);
+const botonesModo = [
+  document.querySelector("#clasico"),
+  document.querySelector("#plus"),
+];
+
+const formulario = document.querySelector("#form_pregunta");
+const enunciado = document.querySelector("#enunciado");
+const opciones = document.querySelector("#opciones");
+const progreso = document.querySelector("#progreso");
+const mensaje = document.querySelector("#resultado_respuesta");
+const confirmar = document.querySelector("#confirmar");
+const siguiente = document.querySelector("#siguiente");
+const estadoCartas = document.querySelector("#estado_cartas");
+const botonesCarta = [...cartasPlus.querySelectorAll("[data-carta]")];
+
+const dificultades = {
+  facil: "Fácil",
+  intermedia: "Intermedia",
+  dificil: "Difícil",
+  muy_dificil: "Muy difícil",
+};
+
+const nombresCartas = {
+  reloj: "Contrarreloj",
+  doble: "Puntuación x2",
+  extras: "+2 respuestas",
+};
+
+const cartasActivas = new Set();
+const cartasUsadas = new Set();
+
+let preguntasDemo = [];
+let modoActual = "clasico";
+let posicion = 0;
+let aciertos = 0;
+let totalPlus = 0;
+let respondida = false;
+
+let usosComodines = { escudo: 1, texto: 1, imagen: 1 };
+let comodinesTurno = 0;
+let escudoActivo = false;
+let premioRuleta = null;
+
+let relojHasta = null;
+let intervaloReloj = null;
+let versionReloj = 0;
+
+document.querySelector("#iniciar").addEventListener("click", () => {
+  portada.hidden = true;
+  usuario.hidden = false;
+  alias.focus();
+});
+
+botonesModo[0].addEventListener("click", () => mostrarPartida("clasico"));
+botonesModo[1].addEventListener("click", () => mostrarPartida("plus"));
+
+async function mostrarPartida(modo) {
+  const nombre = alias.value.trim();
+
+  if (nombre.length < 2 || nombre.length > 20) {
+    alert("Escribe un alias de 2 a 20 caracteres.");
+    alias.focus();
+    return;
+  }
+
+  botonesModo.forEach((boton) => {
+    boton.disabled = true;
+  });
+
+  try {
+    const respuesta = await fetch(urlBanco);
+
+    if (!respuesta.ok) {
+      throw new Error(`HTTP ${respuesta.status}`);
+    }
+
+    const banco = await respuesta.json();
+    const distribucion = [
+      ["facil", 3],
+      ["intermedia", 3],
+      ["dificil", 3],
+      ["muy_dificil", 1],
+    ];
+
+    preguntasDemo = distribucion.flatMap(([dificultad, cantidad]) => {
+      const candidatas = banco.filter(
+        (pregunta) => pregunta.dificultad === dificultad
+      );
+
+      if (candidatas.length < cantidad) {
+        throw new Error(`Faltan preguntas de nivel ${dificultad}`);
+      }
+
+      return Array.from({ length: cantidad }, () => {
+        const indice = Math.floor(Math.random() * candidatas.length);
+        return candidatas.splice(indice, 1)[0];
+      });
+    });
+  } catch (error) {
+    console.error("No se pudo cargar el banco de preguntas:", error);
+    alert("No se pudieron cargar las preguntas. Revisa static/data/preguntas.json.");
+    return;
+  } finally {
+    botonesModo.forEach((boton) => {
+      boton.disabled = false;
+    });
+  }
+
+  modoActual = modo;
+  posicion = 0;
+  aciertos = 0;
+  totalPlus = 0;
+  cartasUsadas.clear();
+  usosComodines = { escudo: 1, texto: 1, imagen: 1 };
+  premioRuleta = null;
+  ruletaComodin.style.transform = "";
+
+  aliasPartida.textContent = nombre;
+  cartasPlus.hidden = modo !== "plus";
+  usuario.hidden = true;
+  tablero.hidden = false;
+
+  prepararTurno();
+}
+
+function puntosBase() {
+  return modoActual === "clasico"
+    ? 10
+    : [100, 200, 300, 400][Math.floor(posicion / 3)];
+}
+
+function prepararTurno() {
+  detenerReloj();
+  relojHasta = null;
+  cartasActivas.clear();
+  comodinesTurno = 0;
+
+  mostrarPregunta();
+  actualizarCartas();
+  opciones.querySelector("input").focus();
+}
+
+function mostrarPregunta() {
+  const pregunta = preguntasDemo[posicion];
+
+  respondida = false;
+  escudoActivo = false;
+  mensaje.textContent = "";
+  formulario.hidden = false;
+  confirmar.disabled = false;
+  siguiente.hidden = true;
+  siguiente.textContent =
+    posicion === preguntasDemo.length - 1 ? "Ver resultados" : "Siguiente";
+
+  enunciado.textContent = pregunta.enunciado;
+  const unidad = modoActual === "clasico" ? "puntos" : "puntos base";
+  progreso.textContent =
+    `Pregunta ${posicion + 1} de ${preguntasDemo.length} · ` +
+    `${dificultades[pregunta.dificultad]} · ${puntosBase()} ${unidad}`;
+
+  opciones.replaceChildren();
+  pregunta.opciones.forEach(agregarOpcion);
+  mostrarEstadoCartas();
+}
+
+function agregarOpcion(texto, indice) {
+  const etiqueta = document.createElement("label");
+  const radio = document.createElement("input");
+
+  radio.type = "radio";
+  radio.name = "respuesta";
+  radio.value = indice;
+  radio.required = true;
+
+  etiqueta.append(radio, texto);
+  opciones.append(etiqueta);
+}
+
+function actualizarCartas() {
+  botonesCarta.forEach((boton) => {
+    const carta = boton.dataset.carta;
+    boton.disabled =
+      modoActual !== "plus" ||
+      respondida ||
+      cartasUsadas.has(carta) ||
+      (carta === "extras" && preguntasDemo[posicion]?.extras?.length !== 2);
+
+    boton.setAttribute("aria-pressed", cartasActivas.has(carta));
+  });
+}
+
+botonesCarta.forEach((boton) => {
+  boton.addEventListener("click", () => {
+    if (boton.disabled) return;
+
+    const carta = boton.dataset.carta;
+    cartasActivas.add(carta);
+    cartasUsadas.add(carta);
+
+    if (carta === "extras") {
+      const pregunta = preguntasDemo[posicion];
+      pregunta.extras.forEach((texto, indice) => {
+        agregarOpcion(texto, pregunta.opciones.length + indice);
+      });
+    }
+
+    if (carta === "reloj") iniciarReloj();
+
+    actualizarCartas();
+    mostrarEstadoCartas();
+  });
+});
+
+function detenerReloj() {
+  versionReloj += 1;
+  clearInterval(intervaloReloj);
+  intervaloReloj = null;
+}
+
+function segundosRestantes() {
+  return relojHasta === null
+    ? 60
+    : Math.max(0, (relojHasta - performance.now()) / 1000);
+}
+
+function mostrarEstadoCartas() {
+  estadoCartas.textContent = [...cartasActivas]
+    .map((carta) => {
+      if (carta !== "reloj") return nombresCartas[carta];
+
+      const segundos = segundosRestantes();
+      const multiplicador = (1 + segundos / 60).toFixed(2);
+      return `${Math.ceil(segundos)} s · ×${multiplicador}`;
+    })
+    .join(" · ");
+}
+
+function iniciarReloj() {
+  const version = ++versionReloj;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (version !== versionReloj || respondida) return;
+
+      relojHasta = performance.now() + 60000;
+      intervaloReloj = setInterval(() => {
+        mostrarEstadoCartas();
+        if (segundosRestantes() === 0) detenerReloj();
+      }, 80);
+    });
+  });
+}
+
+formulario.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+
+  const seleccion = opciones.querySelector("input:checked");
+  if (respondida || !seleccion || seleccion.disabled) return;
+
+  const pregunta = preguntasDemo[posicion];
+  const acertaste = Number(seleccion.value) === Number(pregunta.correcta);
+
+  if (escudoActivo) {
+    escudoActivo = false;
+
+    if (!acertaste) {
+      seleccion.checked = false;
+      seleccion.disabled = true;
+      seleccion.closest("label").classList.add("respuesta_bloqueada");
+      mensaje.textContent = "El escudo bloqueó el error. Elige otra respuesta.";
+      opciones.querySelector("input:not(:disabled)").focus();
+      return;
+    }
+  }
+
+  respondida = true;
+  actualizarCartas();
+  if (acertaste) aciertos += 1;
+
+  const factorReloj = cartasActivas.has("reloj")
+    ? 1 + segundosRestantes() / 60
+    : 1;
+  const factorDoble = cartasActivas.has("doble") ? 2 : 1;
+  const factorExtras = cartasActivas.has("extras") ? 1.5 : 1;
+  const factorComodines = modoActual === "plus" ? 1 - 0.15 * comodinesTurno : 1;
+
+  const puntos = acertaste
+    ? puntosBase() * factorReloj * factorDoble * factorExtras * factorComodines
+    : 0;
+
+  if (modoActual === "plus") totalPlus += puntos;
+  detenerReloj();
+
+  const puntosVisibles = puntos.toLocaleString("es-CO", {
+    maximumFractionDigits: 2,
+  });
+
+  mensaje.textContent = acertaste
+    ? `¡Correcto! +${puntosVisibles} puntos.`
+    : "Incorrecto.";
+
+  confirmar.disabled = true;
+
+  opciones.querySelectorAll("input").forEach((radio) => {
+    radio.disabled = true;
+  });
+
+  siguiente.hidden = false;
+  siguiente.focus();
+});
+
+siguiente.addEventListener("click", () => {
+  if (!respondida) return;
+
+  posicion += 1;
+
+  if (posicion < preguntasDemo.length) {
+    prepararTurno();
+    return;
+  }
+
+  respondida = false;
+  formulario.hidden = true;
+  siguiente.hidden = true;
+  estadoCartas.textContent = "";
+  progreso.textContent = "Partida terminada";
+
+  const puntajeFinal =
+    modoActual === "clasico"
+      ? `${aciertos * 10}/${preguntasDemo.length * 10}`
+      : String(Math.round(totalPlus + 1e-9));
+
+  mensaje.textContent =
+    `Aciertos: ${aciertos} · Errores: ${preguntasDemo.length - aciertos} · ` +
+    `Puntaje: ${puntajeFinal}`;
+});
+
+const ventanaComodin = document.querySelector("#ventana_comodin");
+const tituloComodin = document.querySelector("#titulo_comodin");
+const mensajeComodin = document.querySelector("#mensaje_comodin");
+const imagenComodin = document.querySelector("#imagen_comodin");
+const ruletaComodin = document.querySelector("#ruleta_comodin");
+const usarComodin = document.querySelector("#usar_comodin");
+
+const vistasComodin = {
+  ruleta: ["Ruleta", "Estos son los premios que puedes obtener."],
+  escudo: ["Respuesta escudo", "Si fallas, podrás elegir otra respuesta."],
+  texto: ["Pista textual", "Confirma para ver la pista de esta pregunta."],
+  imagen: ["Pista ilustrativa", "Confirma para ver la imagen de esta pregunta."],
+};
+
+const premiosRuleta = [
+  { nombre: "Vida extra", angulo: 315 },
+  { nombre: "Doble puntaje", angulo: 45 },
+  { nombre: "Comodín extra", angulo: 225 },
+  { nombre: "Bajar dificultad", angulo: 135 },
+];
+
+let comodinActual = "";
+
+function mostrarPremioRuleta() {
+  mensajeComodin.textContent =
+    `Ganaste: ${premioRuleta.nombre}.` + (premioRuleta.detalle || "");
+
+  usarComodin.hidden = true;
+
+  if (ventanaComodin.open) {
+    ventanaComodin.querySelector(".cerrar_comodin").focus();
+  }
+}
+
+function girarRuleta() {
+  if (premioRuleta) return;
+
+  const disponibles =
+    posicion === preguntasDemo.length - 1 ? premiosRuleta.slice(0, 3) : premiosRuleta;
+
+  const elegido = disponibles[Math.floor(Math.random() * disponibles.length)];
+  const sorteo = { nombre: elegido.nombre, girando: true };
+
+  premioRuleta = sorteo;
+  comodinesTurno += 1;
+  usarComodin.disabled = true;
+  mensajeComodin.textContent = "Girando…";
+
+  const destino = `rotate(${360 * 4 + (360 - elegido.angulo)}deg)`;
+  const reducirMovimiento = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  const animacion = ruletaComodin.animate(
+    [{ transform: "rotate(0deg)" }, { transform: destino }],
+    {
+      duration: reducirMovimiento ? 0 : 1900,
+      easing: "cubic-bezier(.15,.7,.2,1)",
+    }
+  );
+
+  animacion.onfinish = () => {
+    if (premioRuleta !== sorteo) return;
+
+    ruletaComodin.style.transform = destino;
+    sorteo.girando = false;
+
+    if (elegido.nombre === "Comodín extra") {
+      const tipos = Object.keys(usosComodines);
+      const extra = tipos[Math.floor(Math.random() * tipos.length)];
+
+      usosComodines[extra] += 1;
+      sorteo.detalle = ` Recibiste un uso adicional de ${vistasComodin[extra][0]}.`;
+    }
+
+    if (comodinActual === "ruleta") mostrarPremioRuleta();
+  };
+}
+
+document.querySelectorAll("[data-comodin]").forEach((boton) => {
+  boton.addEventListener("click", () => {
+    if (respondida || !preguntasDemo[posicion]) return;
+
+    comodinActual = boton.dataset.comodin;
+    const [titulo, descripcion] = vistasComodin[comodinActual];
+
+    tituloComodin.textContent = titulo;
+    mensajeComodin.textContent = descripcion;
+    ruletaComodin.hidden = comodinActual !== "ruleta";
+    imagenComodin.hidden = comodinActual !== "escudo";
+
+    if (comodinActual === "escudo") {
+      imagenComodin.src = `${imagenComodin.dataset.base}icons/shield.png`;
+      imagenComodin.alt = "Escudo del Capitán América";
+    }
+
+    usarComodin.textContent =
+      comodinActual === "ruleta" ? "Girar ruleta" : "Confirmar uso";
+    usarComodin.disabled = false;
+    usarComodin.hidden = false;
+
+    if (comodinActual === "ruleta" && premioRuleta) {
+      if (premioRuleta.girando) {
+        mensajeComodin.textContent = "Girando…";
+        usarComodin.disabled = true;
+      } else {
+        mostrarPremioRuleta();
+      }
+    } else if (comodinActual === "escudo" && escudoActivo) {
+      mensajeComodin.textContent = "El escudo está activo en esta pregunta.";
+      usarComodin.hidden = true;
+    } else if (usosComodines[comodinActual] === 0) {
+      mensajeComodin.textContent = "Ya usaste este comodín en esta partida.";
+      usarComodin.hidden = true;
+    }
+
+    ventanaComodin.showModal();
+  });
+});
+
+usarComodin.addEventListener("click", () => {
+  if (comodinActual === "ruleta") {
+    girarRuleta();
+    return;
+  }
+
+  const pregunta = preguntasDemo[posicion];
+
+  if (!pregunta || respondida || !(usosComodines[comodinActual] > 0)) return;
+
+  if (comodinActual === "escudo") {
+    if (escudoActivo) return;
+
+    usosComodines.escudo -= 1;
+    comodinesTurno += 1;
+    escudoActivo = true;
+    mensaje.textContent = "Escudo activado. Si fallas, tendrás otro intento.";
+    ventanaComodin.close();
+    return;
+  }
+
+  if (comodinActual === "texto") {
+    if (pregunta.pista_texto) {
+      usosComodines.texto -= 1;
+      comodinesTurno += 1;
+    }
+    mensajeComodin.textContent = pregunta.pista_texto || "Pista no disponible.";
+  } else if (pregunta.pista_imagen) {
+    usosComodines.imagen -= 1;
+    comodinesTurno += 1;
+    imagenComodin.src = `${imagenComodin.dataset.base}${pregunta.pista_imagen}`;
+    imagenComodin.alt = "Pista visual de la pregunta actual";
+    imagenComodin.hidden = false;
+    mensajeComodin.textContent = "";
+  } else {
+    mensajeComodin.textContent = "Pista visual no disponible.";
+  }
+
+  usarComodin.hidden = true;
+  ventanaComodin.querySelector(".cerrar_comodin").focus();
+});

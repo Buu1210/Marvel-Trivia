@@ -1,0 +1,650 @@
+@font-face {
+  font-family: "Avengeance";
+  src: url("../fonts/avengeance4.otf") format("opentype");
+  font-display: swap;
+}
+
+body {
+  color: #f5f5fb;
+  background: radial-gradient(
+    ellipse at center,
+    #4c2049 12%,
+    #271838 44%,
+    #0b0e17 100%
+  );
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-repeat: no-repeat;
+  }
+}
+
+#portada {
+  position: relative;
+  padding: 56px 0 32px;
+  box-sizing: border-box;
+  min-height: calc(100svh - 16px);
+  color: #ffffff;
+  font-family: "Avengeance", Arial, sans-serif;
+}
+
+#portada:not([hidden]) {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.avengers_logo {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: clamp(32px, 7vw, 58px);
+  filter: grayscale(1) brightness(0) invert(0.75);
+}
+
+.portada_guante {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.portada_guante::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    #ffa100,
+    transparent 17%,
+    transparent 83%,
+    #ff5100
+  );
+}
+
+.portada_guante h1,
+.guante {
+  grid-area: 1/1;
+  position: relative;
+}
+
+.portada_guante h1 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  gap: clamp(80px, 22vw, 250px);
+  font-size: clamp(24px, 8vw, 110px);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.guante {
+  width: clamp(76px, 30vw, 310px);
+  max-height: 68svh;
+  object-fit: contain;
+}
+
+.portada_buttons {
+  display: flex;
+  justify-content: center;
+  gap: clamp(26px, 18vw, 82px);
+  padding-top: 34px;
+}
+
+.portada_buttons button {
+  min-width: 108px;
+  padding: 8px 18px;
+  border: 1px solid #b9b9c2;
+  border-radius: 0 8px;
+  background: transparent;
+  color: inherit;
+  font:
+    italic 700 0.8rem Arial,
+    sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  font-style: italic;
+}
+
+.portada_buttons button:hover,
+.portada_buttons button:focus-visible {
+  border-color: #ff9d00;
+  background: linear-gradient(#ffa100 45%, #ff5100 100%);
+  color: #000000;
+}
+
+/*INGRESO DE ALIAS*/
+
+#usuario:not([hidden]) {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 16px);
+  padding: 24px;
+  box-sizing: border-box;
+  letter-spacing: 0.3em;
+}
+
+.card_alias {
+  display: grid;
+  gap: 23px;
+  width: min(100%, 320px);
+  padding: 42px;
+  box-sizing: border-box;
+  background: url("../icons/card.png") center / 100% 100% no-repeat;
+}
+
+.card_alias input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent url("../icons/input.png") center / 100% 100% no-repeat;
+  color: #fff;
+  font:
+    1rem Arial,
+    sans-serif;
+}
+
+.card_alias input:focus-visible {
+  outline: transparent;
+  outline-offset: 3px;
+}
+
+.card_alias h2 {
+  color: #9eb0ff;
+  text-align: center;
+}
+
+.card_alias button {
+  color: #ffffff;
+  border: none;
+  font-weight: bold;
+  border-radius: 0 8px;
+  cursor: pointer;
+  padding: 12px;
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+
+.card_alias #clasico {
+  background: linear-gradient(#ffa100 45%, #ff5100 100%);
+}
+
+.card_alias #plus {
+  background-color: transparent;
+  border: 1px solid #ffffff;
+  margin-bottom: 24px;
+}
+
+/*PREGUNTAS*/
+
+.navbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 2vw, 20px);
+  padding: 12px 16px;
+  font-family: Arial, sans-serif;
+}
+
+.logo_partida {
+  grid-column: 1;
+  grid-row: 1;
+  width: 90px;
+  height: 104px;
+  object-fit: contain;
+}
+
+.cards_plus:not([hidden]) {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid #34354b;
+  border-radius: 0 10px;
+  background: #0d1019;
+}
+
+.cards_plus button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cards_plus img,
+.perfil img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.perfil {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(30vw, 220px);
+  padding: 6px 10px;
+  border: 1px solid #34354b;
+  border-radius: 0 10px;
+  background: #0d1019;
+}
+
+#alias_partida {
+  overflow-wrap: anywhere;
+}
+
+/* Tablero compartido: Clásico y Plus */
+#preguntas_clasico {
+  --columnas: 48px minmax(0, 1fr) clamp(128px, 25%, 210px);
+  --separacion: clamp(10px, 2vw, 20px);
+  --panel: #0d1019;
+  --borde: #353049;
+
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 16px;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+/* Las dos filas usan el mismo ancho de columnas. */
+#preguntas_clasico .navbar,
+#preguntas_clasico .tablero {
+  display: grid;
+  grid-template-columns: var(--columnas);
+  gap: var(--separacion);
+  padding-inline: 0;
+}
+
+#preguntas_clasico .perfil {
+  max-width: none;
+  min-width: 0;
+}
+
+.tablero {
+  align-items: start;
+}
+
+.iconos_partida {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 12px 4px;
+  background: url("../icons/sidebar.png") center / 100% 100% no-repeat;
+}
+
+.iconos_partida button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.iconos_partida img {
+  width: 40px;
+  height: 80px;
+  object-fit: contain;
+}
+
+.zona_preguntas fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.zona_preguntas legend {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 140px;
+  margin-bottom: 12px;
+  padding: 24px 16px;
+  align-content: center;
+  background: transparent url("../icons/card_question.png") center / 100% 100%
+    no-repeat;
+  text-align: center;
+  font-size: clamp(2.05rem, 3.5vw, 2.7rem);
+  font-style: normal;
+}
+
+.respuestas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.respuestas label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: transparent url("../icons/card_answer.png") center / 100% 100%
+    no-repeat;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.respuestas input {
+  flex: none;
+  margin: 0;
+  accent-color: #ffa100;
+}
+
+.respuestas label:has(input:checked) {
+  border-color: #ffa100;
+  background: transparent url("../icons/card_answer.png") center / 100% 100%
+    no-repeat;
+}
+
+#confirmar,
+#siguiente:not([hidden]) {
+  display: block;
+  margin: 25px auto 0;
+  padding: 12px 62px;
+  border: 0;
+  border-radius: 0 10px;
+  background: linear-gradient(90deg, #ffa100, #ff5100);
+  color: #17120a;
+  font:
+    italic 700 1rem Arial,
+    sans-serif;
+  cursor: pointer;
+}
+
+.ranking {
+  min-height: 220px;
+  padding: 18px;
+  box-sizing: border-box;
+  background: url("../icons/ranking.png") center / 100% 100% no-repeat;
+}
+
+.ranking h2 {
+  margin: 0 0 12px;
+  color: #9eb0ff;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+.ranking ol {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.ranking li + li {
+  margin-top: 8px;
+}
+
+@media (max-width: 620px) {
+  #preguntas_clasico .tablero,
+  .respuestas {
+    grid-template-columns: 1fr;
+  }
+
+  #preguntas_clasico .navbar {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  #preguntas_clasico .perfil {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  #preguntas_clasico .cards_plus:not([hidden]) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .iconos_partida {
+    grid-auto-flow: column;
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
+#preguntas_clasico:not([hidden]) {
+  width: 100%;
+  max-width: 1440px;
+  min-height: 100svh;
+  padding: clamp(12px, 2vw, 28px);
+}
+
+#preguntas_clasico .tablero {
+  align-items: stretch;
+}
+
+#preguntas_clasico .zona_preguntas legend {
+  min-height: clamp(180px, 46svh, 480px);
+}
+
+#preguntas_clasico .respuestas label {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+#preguntas_clasico #confirmar {
+  min-height: 44px;
+  margin-top: 12px;
+}
+
+#preguntas_clasico .iconos_partida {
+  align-content: space-around;
+  margin-bottom: 44px;
+}
+
+#preguntas_clasico .iconos_partida img {
+  width: 32px;
+  height: 32px;
+}
+
+#preguntas_clasico .ranking {
+  /* Reserva el espacio del botón Confirmar y su margen. */
+  margin-bottom: 56px;
+}
+
+@media (max-width: 620px) {
+  #preguntas_clasico .zona_preguntas legend {
+    min-height: 160px;
+  }
+
+  #preguntas_clasico .iconos_partida,
+  #preguntas_clasico .ranking {
+    margin-bottom: 0;
+  }
+
+  #preguntas_clasico .ranking {
+    min-height: 140px;
+  }
+}
+
+#preguntas_clasico {
+  --columnas: 76px minmax(0, 1fr) clamp(128px, 25%, 210px);
+}
+
+#preguntas_clasico .iconos_partida button {
+  width: 60px;
+  height: 60px;
+}
+
+#preguntas_clasico .iconos_partida img {
+  display: block;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+@media (max-width: 620px) {
+  #preguntas_clasico .iconos_partida button {
+    width: 48px;
+    height: 48px;
+  }
+
+  #preguntas_clasico .iconos_partida img {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+.cards_plus button {
+  padding: 6px;
+}
+
+.cards_plus img {
+  display: block;
+  width: clamp(34px, 4vw, 48px);
+  height: clamp(34px, 4vw, 48px);
+  object-fit: contain;
+}
+
+#resultado_respuesta {
+  text-align: center;
+}
+
+#resultado_respuesta:empty {
+  margin: 0;
+}
+
+/*Comodines*/
+
+.iconos_partida button[hidden] {
+  display: none;
+}
+
+#ventana_comodin {
+  position: fixed;
+  box-sizing: border-box;
+  width: min(400px, calc(100% - 32px));
+  max-height: calc(100svh - 32px);
+  padding: 32px 24px 24px;
+  border: 1px solid #494461;
+  border-radius: 0 20px;
+  background: #0d1019;
+  color: #f5f5fb;
+  text-align: center;
+}
+
+#ventana_comodin::backdrop {
+  background: rgb(5 7 13 / 85%);
+}
+
+#titulo_comodin {
+  margin: 0 24px 16px;
+  color: #9eb0ff;
+}
+
+.cerrar_comodin {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #0d1019;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+#imagen_comodin {
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+}
+
+.ruleta_comodin:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  place-items: center;
+  width: min(220px, 100%);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: conic-gradient(
+    #935300 25%,
+    #a61920 0 50%,
+    #087638 0 75%,
+    #22236b 0
+  );
+  font:
+    bold 0.8rem Arial,
+    sans-serif;
+}
+
+#usar_comodin {
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 0 10px;
+  background: linear-gradient(90deg, #ffa100, #ff5100);
+  color: #17120a;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.respuestas label.respuesta_bloqueada {
+  outline: 2px solid #ef5350;
+  outline-offset: -2px;
+  color: #ffb4b4;
+  cursor: not-allowed;
+}
+.respuestas label.respuesta_bloqueada {
+  outline: 2px solid #ef5350;
+  outline-offset: -2px;
+  color: #ffb4b4;
+  cursor: not-allowed;
+}
+
+
+/*Comodines pluss*/
+/* Cartas de Modo Plus */
+.cards_plus button[aria-pressed="true"] {
+  outline: 2px solid #ffa100;
+  border-radius: 8px;
+  background: #352039;
+}
+
+.cards_plus button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#estado_cartas:not(:empty) {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 12px auto;
+  padding: 8px 14px;
+  border-radius: 0 8px;
+  background: #392346;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+#estado_cartas:empty {
+  margin: 0;
+}
+
+#mostrar_turno:not([hidden]) {
+  display: block;
+  margin: 12px auto;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 0 10px;
+  background: linear-gradient(90deg, #ffa100, #ff5100);
+  color: #17120a;
+  font: italic 700 1rem Arial, sans-serif;
+  cursor: pointer;
+}
