@@ -16,7 +16,7 @@
 
 Una trivia de 10 preguntas con dificultad creciente y **dos modos de juego**:
 
-- **Modo Clásico:** cumple exactamente los requisitos de la guía (RF1–RF7). 10 preguntas, 4 opciones, 10 puntos por acierto, puntaje sobre 100.
+- **Modo Clásico:** cumple los requisitos de la guía (RF1–RF7). 10 preguntas, 4 opciones, 10 puntos por acierto y puntaje sobre 100, con tres comodines: escudo, pista textual y pista visual.
 - **Modo Comodines:** la misma trivia con comodines, cartas y un puntaje propio más alto. Es la ampliación del proyecto.
 
 Cada modo tiene **su propia clasificación** (top 5), porque los puntajes no son comparables entre sí.
@@ -122,7 +122,12 @@ reloj      = 1 + segundos_restantes / 60 con la carta Contrarreloj, si no 1
 
 ## 5. Modo Clásico
 
-Usa el mismo banco y la misma progresión de dificultad, pero **sin cartas** y siempre con 4 opciones. Cada acierto vale **10 puntos** y cada error 0, con un puntaje final entre 0 y 100. Este es el modo que se evalúa con las pruebas P1–P7 y U1–U3.
+Usa el mismo banco de 20 preguntas y la misma progresión de dificultad, siempre con 4 opciones y **sin ruleta ni cartas**. Por eso no se usan las preguntas muy fáciles.
+
+- Cada acierto vale **10 puntos** y cada error 0. El puntaje final queda entre 0 y 100.
+- **Comodines disponibles:** escudo, pista textual y pista visual, 1 unidad de cada uno por partida. Funcionan igual que en el Modo Comodines (sección 4.2): no se pueden desactivar y se pueden combinar, pero **no afectan el puntaje**. Un acierto siempre vale 10, se usen o no comodines.
+- **Escudo y RF3:** con el escudo la pregunta se sigue evaluando una sola vez. La opción fallada se bloquea en rojo, pero el acierto o el error se registra una única vez, cuando la pregunta termina.
+- Como los comodines no cambian el puntaje, 7 aciertos siempre dan exactamente 70 puntos, que es lo que esperan las pruebas P1–P7 y U1–U3.
 
 ## 6. Historial y clasificación
 
