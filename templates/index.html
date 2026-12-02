@@ -1,0 +1,175 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Marvel Trivia</title>
+    <script
+      src="{{ url_for('static', filename='js/trivia.js') }}"
+      defer
+    ></script>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
+  </head>
+
+  <body>
+    <main>
+      <section id="portada">
+        <img
+          class="avengers_logo"
+          src="{{ url_for('static', filename='icons/avengers.png') }}"
+          alt="avengers_logo"
+        />
+        <div class="portada_guante">
+          <h1><span>Marvel</span><span>Trivia</span></h1>
+          <img
+            class="guante"
+            src="{{ url_for('static', filename='icons/InfinityGauntlet.png') }}"
+            alt="Guante Gemas"
+          />
+        </div>
+
+        <div class="portada_buttons">
+          <button id="iniciar" type="button">Iniciar</button>
+          <button id="top" type="button">Top</button>
+        </div>
+      </section>
+
+      <!--Sección para ingresar con alias-->
+      <section id="usuario" hidden>
+        <div class="card_alias">
+          <h2>Bienvenido a Marvel Trivia</h2>
+          <label for="alias">Tu alias</label>
+          <input
+            id="alias"
+            name="alias"
+            type="text"
+            minlength="2"
+            maxlength="20"
+          />
+
+          <button id="clasico" type="button">Modo Clásico</button>
+          <button id="plus" type="button">Modo Plus</button>
+        </div>
+      </section>
+
+      <!--Modo clásico-->
+      <section id="preguntas_clasico" hidden>
+        <!--Username-->
+        <div>
+          <header class="navbar">
+            <img
+              class="logo_partida"
+              src="{{ url_for('static', filename='icons/InfinityGauntlet.png') }}"
+              alt="Guante"
+            />
+
+            <div
+              id="cards_plus"
+              class="cards_plus"
+              role="group"
+              aria-label="Cartas"
+              hidden
+            >
+              <button type="button" aria-label="Contrarreloj">
+                <img
+                  src="{{ url_for('static', filename='icons/missminutes.png') }}"
+                  alt="Miss Minutes"
+                />
+              </button>
+              <button type="button" aria-label="Puntuación doble">
+                <img
+                  src="{{ url_for('static', filename='icons/hammer.png') }}"
+                  alt="Hammer"
+                />
+              </button>
+              <button type="button" aria-label="Agrega dos respuesta">
+                <img
+                  src="{{ url_for('static', filename='icons/doom.png') }}"
+                  alt="Doom"
+                />
+              </button>
+            </div>
+
+            <div class="perfil">
+              <img
+                src="{{ url_for('static', filename='icons/avengers.png') }}"
+                alt="avengers_logo"
+              />
+              <span id="alias_partida"></span>
+            </div>
+          </header>
+        </div>
+
+        <!--content-->
+        <div class="tablero">
+          <aside class="iconos_partida">
+            <button>
+              <img
+                src="{{ url_for('static', filename='icons/ironman.png') }}"
+                width="24"
+                height="24"
+                alt="ironman"
+              />
+            </button>
+            <button>
+              <img
+                src="{{ url_for('static', filename='icons/captain.png') }}"
+                width="24"
+                height="24"
+                alt="captain"
+              />
+            </button>
+            <button>
+              <img
+                src="{{ url_for('static', filename='icons/spiderman.png') }}"
+                width="24"
+                height="24"
+                alt="spiderman"
+              />
+            </button>
+            <button>
+              <img
+                src="{{ url_for('static', filename='icons/cyclops.png') }}"
+                width="24"
+                height="24"
+                alt="cyclops"
+              />
+            </button>
+          </aside>
+
+          <!--Apartado de preguntas-->
+          <div class="zona_preguntas">
+            <p id="progreso"></p>
+
+            <form id="form_pregunta">
+              <fieldset>
+                <legend id="enunciado"></legend>
+                <div id="opciones" class="respuestas"></div>
+
+                <button id="confirmar" type="submit">Confirmar</button>
+              </fieldset>
+            </form>
+
+            <p id="resultado_respuesta" role="status"></p>
+            <button id="siguiente" type="button" hidden>Siguiente</button>
+
+            <script id="preguntas_demo" type="application/json">
+              {{ preguntas_demo | tojson }}
+            </script>
+          </div>
+
+          <!--Ranking-->
+          <aside class="ranking" aria-label="Clasificación">
+            <h2>Ranking</h2>
+            <ol>
+              <li>puntos</li>
+            </ol>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
