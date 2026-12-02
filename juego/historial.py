@@ -35,7 +35,10 @@ def cargar_historial(ruta):
 
 def siguiente_consecutivo(historial):
     """Devuelve el consecutivo más alto + 1, o 1 si el historial está vacío."""
-    pass
+    if not historial:
+        return 1
+    return max(partida["consecutivo"] for partida in historial) + 1
+    
 
 
 def guardar_partida(ruta, alias, modo, aciertos, errores, puntaje):
