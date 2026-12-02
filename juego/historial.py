@@ -47,7 +47,32 @@ def guardar_partida(ruta, alias, modo, aciertos, errores, puntaje):
     Escribe primero en un archivo temporal y luego lo reemplaza con os.replace,
     para no dañar el original si algo falla. Si falla, lanza HistorialError.
     """
-    pass
+    historial = cargar_historial(ruta)
+    registro = {
+        "consecutivo": siguiente_consecutivo(historial),
+        "alias": alias,
+        "modo": modo,
+        "aciertos": aciertos,
+        "errores": errores,
+        "puntaje": puntaje,
+    }
+    historial.append(registro)
+
+    ruta_temporal = str(ruta) + ".tmp"
+    try:
+        carpeta=os.path.dirname(ruta)
+        if carpeta:
+            os.makedirs(carpeta, exist_ok=True)
+        with open(ruta_temporal, "w", encoding="utf-8") as archivo:
+            json.dump(historial, archivo, ensure_ascii=False, indent=2)
+        os.replace(ruta_temporal, ruta)
+    except OSError:
+        if os.path.exists(ruta_temporal):
+            os.remove(ruta_temporal)
+        raise HistorialError("No se pudo guardar el historial.")
+    return registro
+
+    
 
 
 def clasificacion(historial, modo, cantidad=5):
