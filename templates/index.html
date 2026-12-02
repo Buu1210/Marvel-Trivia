@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -20,14 +20,15 @@
         <img
           class="avengers_logo"
           src="{{ url_for('static', filename='icons/avengers.png') }}"
-          alt="avengers_logo"
+          alt="Avengers"
         />
+
         <div class="portada_guante">
-          <h1><span>Marvel</span><span>Trivia</span></h1>
+          <h1><span>Marvel</span> <span>Trivia</span></h1>
           <img
             class="guante"
             src="{{ url_for('static', filename='icons/InfinityGauntlet.png') }}"
-            alt="Guante Gemas"
+            alt="Guante del Infinito"
           />
         </div>
 
@@ -37,7 +38,6 @@
         </div>
       </section>
 
-      <!--Sección para ingresar con alias-->
       <section id="usuario" hidden>
         <div class="card_alias">
           <h2>Bienvenido a Marvel Trivia</h2>
@@ -55,9 +55,7 @@
         </div>
       </section>
 
-      <!--Modo clásico-->
       <section id="preguntas_clasico" hidden>
-        <!--Username-->
         <div>
           <header class="navbar">
             <img
@@ -73,22 +71,37 @@
               aria-label="Cartas"
               hidden
             >
-              <button type="button" aria-label="Contrarreloj">
+              <button
+                type="button"
+                data-carta="reloj"
+                aria-pressed="false"
+                aria-label="Contrarreloj"
+              >
                 <img
                   src="{{ url_for('static', filename='icons/missminutes.png') }}"
-                  alt="Miss Minutes"
+                  alt=""
                 />
               </button>
-              <button type="button" aria-label="Puntuación doble">
+              <button
+                type="button"
+                data-carta="doble"
+                aria-pressed="false"
+                aria-label="Puntuación doble"
+              >
                 <img
                   src="{{ url_for('static', filename='icons/hammer.png') }}"
-                  alt="Hammer"
+                  alt=""
                 />
               </button>
-              <button type="button" aria-label="Agrega dos respuesta">
+              <button
+                type="button"
+                data-carta="extras"
+                aria-pressed="false"
+                aria-label="Agregar dos respuestas"
+              >
                 <img
                   src="{{ url_for('static', filename='icons/doom.png') }}"
-                  alt="Doom"
+                  alt=""
                 />
               </button>
             </div>
@@ -96,53 +109,59 @@
             <div class="perfil">
               <img
                 src="{{ url_for('static', filename='icons/avengers.png') }}"
-                alt="avengers_logo"
+                alt=""
               />
               <span id="alias_partida"></span>
             </div>
           </header>
         </div>
 
-        <!--content-->
         <div class="tablero">
           <aside class="iconos_partida">
-            <button>
+            <button type="button" data-comodin="ruleta" aria-label="Ruleta">
               <img
                 src="{{ url_for('static', filename='icons/ironman.png') }}"
                 width="24"
                 height="24"
-                alt="ironman"
+                alt=""
               />
             </button>
-            <button>
+            <button
+              type="button"
+              data-comodin="escudo"
+              aria-label="Respuesta escudo"
+            >
               <img
                 src="{{ url_for('static', filename='icons/captain.png') }}"
                 width="24"
                 height="24"
-                alt="captain"
+                alt=""
               />
             </button>
-            <button>
+            <button type="button" data-comodin="texto" aria-label="Pista textual">
               <img
                 src="{{ url_for('static', filename='icons/spiderman.png') }}"
                 width="24"
                 height="24"
-                alt="spiderman"
+                alt=""
               />
             </button>
-            <button>
+            <button type="button" data-comodin="imagen" aria-label="Pista visual">
               <img
                 src="{{ url_for('static', filename='icons/cyclops.png') }}"
                 width="24"
                 height="24"
-                alt="cyclops"
+                alt=""
               />
             </button>
           </aside>
 
-          <!--Apartado de preguntas-->
           <div class="zona_preguntas">
             <p id="progreso"></p>
+            <p id="estado_cartas"></p>
+            <button id="mostrar_turno" type="button" hidden>
+              Mostrar pregunta
+            </button>
 
             <form id="form_pregunta">
               <fieldset>
@@ -155,13 +174,8 @@
 
             <p id="resultado_respuesta" role="status"></p>
             <button id="siguiente" type="button" hidden>Siguiente</button>
-
-            <script id="preguntas_demo" type="application/json">
-              {{ preguntas_demo | tojson }}
-            </script>
           </div>
 
-          <!--Ranking-->
           <aside class="ranking" aria-label="Clasificación">
             <h2>Ranking</h2>
             <ol>
@@ -170,6 +184,33 @@
           </aside>
         </div>
       </section>
+
+      <dialog id="ventana_comodin" aria-labelledby="titulo_comodin">
+        <form method="dialog">
+          <button class="cerrar_comodin" aria-label="Cerrar" autofocus>
+            ×
+          </button>
+        </form>
+
+        <h2 id="titulo_comodin"></h2>
+
+        <div id="ruleta_comodin" class="ruleta_comodin" hidden>
+          <span>Vida extra</span>
+          <span>Doble puntaje</span>
+          <span>Comodín extra</span>
+          <span>Bajar dificultad</span>
+        </div>
+
+        <img
+          id="imagen_comodin"
+          data-base="{{ url_for('static', filename='') }}"
+          alt=""
+          hidden
+        />
+
+        <p id="mensaje_comodin" role="status"></p>
+        <button id="usar_comodin" type="button" hidden>Confirmar uso</button>
+      </dialog>
     </main>
   </body>
 </html>
