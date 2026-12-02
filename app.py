@@ -1,33 +1,38 @@
-import json
-from pathlib import Path
-from random import sample
+"""Servidor Flask de Marvel Trivia: conecta la página web con la lógica y los datos."""
 
-from flask import Flask, render_template
+import os
+
+from flask import Flask, jsonify, render_template, request
+
+from juego.historial import HistorialError, cargar_historial, clasificacion
+
+CARPETA_BASE = os.path.dirname(os.path.abspath(__file__))
+RUTA_HISTORIAL = os.path.join(CARPETA_BASE, "data", "historial.json")
+MODOS_VALIDOS = ("clasico", "comodines")
 
 app = Flask(__name__)
 
 
-@app.get("/")
+@app.route("/")
 def inicio():
-    ruta = Path(__file__).resolve().parent / "data" / "preguntas.json"
+    """Muestra la página principal del juego."""
+    return render_template("index.html")
 
-    with ruta.open(encoding="utf-8") as archivo:
-        banco = json.load(archivo)
 
-        distribucion = [
-        ("facil", 3),
-        ("intermedia", 3),
-        ("dificil", 3),
-        ("muy_dificil", 1),
-    ]
+@app.get("/api/clasificacion")
+def ver_clasificacion():
+    """Devuelve el top 5 del modo pedido, por ejemplo /api/clasificacion?modo=clasico."""
+    modo = request.args.get("modo", "clasico")
+    if modo not in MODOS_VALIDOS:
+        return jsonify({"error": "Modo de juego no válido."}), 400
 
-    preguntas_demo = []
-    for dificultad, cantidad in distribucion:
-        candidatas = [p for p in banco if p["dificultad"] == dificultad]
-        preguntas_demo.extend(sample(candidatas, cantidad))
+    try:
+        historial = cargar_historial(RUTA_HISTORIAL)
+    except HistorialError as error:
+        return jsonify({"error": str(error)}), 500
 
-    return render_template("index.html", preguntas_demo=preguntas_demo)
+    return jsonify({"modo": modo, "partidas": clasificacion(historial, modo)})
 
 
 if __name__ == "__main__":
-    app.run()
+    app.run(debug=True)
