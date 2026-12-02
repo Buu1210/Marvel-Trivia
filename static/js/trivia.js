@@ -2,14 +2,17 @@ const portada = document.querySelector("#portada");
 const usuario = document.querySelector("#usuario");
 const alias = document.querySelector("#alias");
 const tablero = document.querySelector("#preguntas_clasico");
+const tableroPreguntas = tablero.querySelector(".tablero");
 const cartasPlus = document.querySelector("#cards_plus");
 const aliasPartida = document.querySelector("#alias_partida");
+const iniciar = document.querySelector("#iniciar");
 
-const urlBanco = new URL("../data/preguntas.json", document.currentScript.src);
 const botonesModo = [
   document.querySelector("#clasico"),
   document.querySelector("#plus"),
 ];
+
+const urlBanco = "/api/preguntas-demo";
 
 const formulario = document.querySelector("#form_pregunta");
 const enunciado = document.querySelector("#enunciado");
@@ -20,6 +23,21 @@ const confirmar = document.querySelector("#confirmar");
 const siguiente = document.querySelector("#siguiente");
 const estadoCartas = document.querySelector("#estado_cartas");
 const botonesCarta = [...cartasPlus.querySelectorAll("[data-carta]")];
+
+const ventanaComodin = document.querySelector("#ventana_comodin");
+const tituloComodin = document.querySelector("#titulo_comodin");
+const mensajeComodin = document.querySelector("#mensaje_comodin");
+const imagenComodin = document.querySelector("#imagen_comodin");
+const ruletaComodin = document.querySelector("#ruleta_comodin");
+const usarComodin = document.querySelector("#usar_comodin");
+
+const historialPartida = document.querySelector("#historial_partida");
+const tarjetasHistorial = document.querySelector("#tarjetas_historial");
+const resumenHistorial = document.querySelector("#resumen_historial");
+const paginaHistorial = document.querySelector("#pagina_historial");
+const anteriorHistorial = document.querySelector("#historial_anterior");
+const siguienteHistorial = document.querySelector("#historial_siguiente");
+const salirHistorial = document.querySelector("#salir_historial");
 
 const dificultades = {
   facil: "Fácil",
@@ -34,8 +52,24 @@ const nombresCartas = {
   extras: "+2 respuestas",
 };
 
+const vistasComodin = {
+  ruleta: ["Ruleta", "Estos son los premios que puedes obtener."],
+  escudo: ["Respuesta escudo", "Si fallas, podrás elegir otra respuesta."],
+  texto: ["Pista textual", "Confirma para ver la pista de esta pregunta."],
+  imagen: ["Pista ilustrativa", "Confirma para ver la imagen de esta pregunta."],
+};
+
+const premiosRuleta = [
+  { nombre: "Vida extra", angulo: 315 },
+  { nombre: "Doble puntaje", angulo: 45 },
+  { nombre: "Comodín extra", angulo: 225 },
+  { nombre: "Bajar dificultad", angulo: 135 },
+];
+
 const cartasActivas = new Set();
 const cartasUsadas = new Set();
+const respuestasHistorial = [];
+const tarjetasPorPagina = 3;
 
 let preguntasDemo = [];
 let modoActual = "clasico";
@@ -43,17 +77,19 @@ let posicion = 0;
 let aciertos = 0;
 let totalPlus = 0;
 let respondida = false;
+let paginaActual = 0;
 
 let usosComodines = { escudo: 1, texto: 1, imagen: 1 };
 let comodinesTurno = 0;
 let escudoActivo = false;
 let premioRuleta = null;
+let comodinActual = "";
 
 let relojHasta = null;
 let intervaloReloj = null;
 let versionReloj = 0;
 
-document.querySelector("#iniciar").addEventListener("click", () => {
+iniciar.addEventListener("click", () => {
   portada.hidden = true;
   usuario.hidden = false;
   alias.focus();
@@ -77,10 +113,7 @@ async function mostrarPartida(modo) {
 
   try {
     const respuesta = await fetch(urlBanco);
-
-    if (!respuesta.ok) {
-      throw new Error(`HTTP ${respuesta.status}`);
-    }
+    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
 
     const banco = await respuesta.json();
     const distribucion = [
@@ -106,7 +139,7 @@ async function mostrarPartida(modo) {
     });
   } catch (error) {
     console.error("No se pudo cargar el banco de preguntas:", error);
-    alert("No se pudieron cargar las preguntas. Revisa static/data/preguntas.json.");
+    alert("No se pudieron cargar las preguntas. Revisa la ruta del banco JSON.");
     return;
   } finally {
     botonesModo.forEach((boton) => {
@@ -118,6 +151,8 @@ async function mostrarPartida(modo) {
   posicion = 0;
   aciertos = 0;
   totalPlus = 0;
+  paginaActual = 0;
+  respuestasHistorial.length = 0;
   cartasUsadas.clear();
   usosComodines = { escudo: 1, texto: 1, imagen: 1 };
   premioRuleta = null;
@@ -127,6 +162,8 @@ async function mostrarPartida(modo) {
   cartasPlus.hidden = modo !== "plus";
   usuario.hidden = true;
   tablero.hidden = false;
+  tableroPreguntas.hidden = false;
+  historialPartida.hidden = true;
 
   prepararTurno();
 }
@@ -162,6 +199,7 @@ function mostrarPregunta() {
 
   enunciado.textContent = pregunta.enunciado;
   const unidad = modoActual === "clasico" ? "puntos" : "puntos base";
+
   progreso.textContent =
     `Pregunta ${posicion + 1} de ${preguntasDemo.length} · ` +
     `${dificultades[pregunta.dificultad]} · ${puntosBase()} ${unidad}`;
@@ -187,6 +225,7 @@ function agregarOpcion(texto, indice) {
 function actualizarCartas() {
   botonesCarta.forEach((boton) => {
     const carta = boton.dataset.carta;
+
     boton.disabled =
       modoActual !== "plus" ||
       respondida ||
@@ -207,6 +246,7 @@ botonesCarta.forEach((boton) => {
 
     if (carta === "extras") {
       const pregunta = preguntasDemo[posicion];
+
       pregunta.extras.forEach((texto, indice) => {
         agregarOpcion(texto, pregunta.opciones.length + indice);
       });
@@ -266,7 +306,8 @@ formulario.addEventListener("submit", (evento) => {
   if (respondida || !seleccion || seleccion.disabled) return;
 
   const pregunta = preguntasDemo[posicion];
-  const acertaste = Number(seleccion.value) === Number(pregunta.correcta);
+  const indiceCorrecto = Number(pregunta.correcta);
+  const acertaste = Number(seleccion.value) === indiceCorrecto;
 
   if (escudoActivo) {
     escudoActivo = false;
@@ -283,6 +324,14 @@ formulario.addEventListener("submit", (evento) => {
 
   respondida = true;
   actualizarCartas();
+
+  respuestasHistorial.push({
+    enunciado: pregunta.enunciado,
+    correcta: pregunta.opciones[indiceCorrecto],
+    elegida: seleccion.closest("label").textContent.trim(),
+    acertaste,
+  });
+
   if (acertaste) aciertos += 1;
 
   const factorReloj = cartasActivas.has("reloj")
@@ -308,7 +357,6 @@ formulario.addEventListener("submit", (evento) => {
     : "Incorrecto.";
 
   confirmar.disabled = true;
-
   opciones.querySelectorAll("input").forEach((radio) => {
     radio.disabled = true;
   });
@@ -338,33 +386,69 @@ siguiente.addEventListener("click", () => {
       ? `${aciertos * 10}/${preguntasDemo.length * 10}`
       : String(Math.round(totalPlus + 1e-9));
 
-  mensaje.textContent =
+  const resumen =
     `Aciertos: ${aciertos} · Errores: ${preguntasDemo.length - aciertos} · ` +
     `Puntaje: ${puntajeFinal}`;
+
+  mensaje.textContent = resumen;
+  resumenHistorial.textContent = resumen;
+  paginaActual = 0;
+  tableroPreguntas.hidden = true;
+  cartasPlus.hidden = true;
+  historialPartida.hidden = false;
+
+  mostrarHistorial();
+  salirHistorial.focus();
 });
 
-const ventanaComodin = document.querySelector("#ventana_comodin");
-const tituloComodin = document.querySelector("#titulo_comodin");
-const mensajeComodin = document.querySelector("#mensaje_comodin");
-const imagenComodin = document.querySelector("#imagen_comodin");
-const ruletaComodin = document.querySelector("#ruleta_comodin");
-const usarComodin = document.querySelector("#usar_comodin");
+function mostrarHistorial() {
+  const totalPaginas = Math.ceil(respuestasHistorial.length / tarjetasPorPagina);
+  const inicio = paginaActual * tarjetasPorPagina;
+  const respuestas = respuestasHistorial.slice(inicio, inicio + tarjetasPorPagina);
 
-const vistasComodin = {
-  ruleta: ["Ruleta", "Estos son los premios que puedes obtener."],
-  escudo: ["Respuesta escudo", "Si fallas, podrás elegir otra respuesta."],
-  texto: ["Pista textual", "Confirma para ver la pista de esta pregunta."],
-  imagen: ["Pista ilustrativa", "Confirma para ver la imagen de esta pregunta."],
-};
+  tarjetasHistorial.replaceChildren();
 
-const premiosRuleta = [
-  { nombre: "Vida extra", angulo: 315 },
-  { nombre: "Doble puntaje", angulo: 45 },
-  { nombre: "Comodín extra", angulo: 225 },
-  { nombre: "Bajar dificultad", angulo: 135 },
-];
+  respuestas.forEach((respuesta) => {
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "tarjeta_historial";
 
-let comodinActual = "";
+    const pregunta = document.createElement("h3");
+    pregunta.textContent = respuesta.enunciado;
+
+    const correcta = document.createElement("p");
+    correcta.textContent = `Correcta: ${respuesta.correcta}`;
+
+    const elegida = document.createElement("p");
+    elegida.className = respuesta.acertaste ? "acierto" : "error";
+    elegida.textContent = `Tu respuesta: ${respuesta.elegida}`;
+
+    tarjeta.append(pregunta, correcta, elegida);
+    tarjetasHistorial.append(tarjeta);
+  });
+
+  paginaHistorial.textContent = `${paginaActual + 1} / ${totalPaginas}`;
+  anteriorHistorial.disabled = paginaActual === 0;
+  siguienteHistorial.disabled = paginaActual + 1 >= totalPaginas;
+}
+
+anteriorHistorial.addEventListener("click", () => {
+  if (anteriorHistorial.disabled) return;
+  paginaActual -= 1;
+  mostrarHistorial();
+});
+
+siguienteHistorial.addEventListener("click", () => {
+  if (siguienteHistorial.disabled) return;
+  paginaActual += 1;
+  mostrarHistorial();
+});
+
+salirHistorial.addEventListener("click", () => {
+  historialPartida.hidden = true;
+  tablero.hidden = true;
+  portada.hidden = false;
+  iniciar.focus();
+});
 
 function mostrarPremioRuleta() {
   mensajeComodin.textContent =
@@ -470,7 +554,6 @@ usarComodin.addEventListener("click", () => {
   }
 
   const pregunta = preguntasDemo[posicion];
-
   if (!pregunta || respondida || !(usosComodines[comodinActual] > 0)) return;
 
   if (comodinActual === "escudo") {
