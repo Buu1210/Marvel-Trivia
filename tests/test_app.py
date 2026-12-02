@@ -39,3 +39,13 @@ def test_modo_invalido_devuelve_error(cliente):
     cliente_web, _ = cliente
     respuesta = cliente_web.get("/api/clasificacion?modo=inventado")
     assert respuesta.status_code == 400
+
+def test_preguntas_demo_devuelve_10_por_dificultad(cliente):
+    cliente_web, _ = cliente
+    respuesta = cliente_web.get("/api/preguntas-demo")
+    preguntas = respuesta.get_json()
+    assert respuesta.status_code == 200
+    assert [p["dificultad"] for p in preguntas] == (
+        ["facil"] * 3 + ["intermedia"] * 3 + ["dificil"] * 3 + ["muy_dificil"]
+    )
+    assert len({p["id"] for p in preguntas}) == 10
