@@ -80,4 +80,7 @@ def clasificacion(historial, modo, cantidad=5):
 
     Orden: puntaje de mayor a menor; en empate, primero el consecutivo menor.
     """
+    del_modo = [partida for partida in historial if partida["modo"] == modo]
+    ordenadas = sorted(del_modo, key=lambda p: (-p["puntaje"], p["consecutivo"]))
+    return ordenadas[:cantidad]
     pass

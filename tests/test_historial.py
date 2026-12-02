@@ -5,6 +5,7 @@ from juego.historial import (
     cargar_historial,
     guardar_partida,
     siguiente_consecutivo,
+    clasificacion,
 )
 
 
@@ -47,3 +48,21 @@ def test_guardar_no_sobrescribe_historial_danado(tmp_path):
     with pytest.raises(HistorialError):
         guardar_partida(ruta, "Luna", "clasico", 7, 3, 70)
     assert ruta.read_text(encoding="utf-8") == contenido_original
+
+def test_clasificacion_top5_con_desempate(tmp_path):
+    ruta = tmp_path / "historial.json"
+    for puntaje in [50, 90, 90, 20, 80, 100]:
+        guardar_partida(ruta, "Jugador", "clasico", puntaje // 10, 10 - puntaje // 10, puntaje)
+
+    top = clasificacion(cargar_historial(ruta), "clasico")
+
+    assert [p["puntaje"] for p in top] == [100, 90, 90, 80, 50]
+    assert top[1]["consecutivo"] < top[2]["consecutivo"]  # el primer 90 va antes
+
+def test_clasificacion_separa_por_modo():
+    historial = [
+        {"consecutivo": 1, "modo": "clasico", "puntaje": 70},
+        {"consecutivo": 2, "modo": "comodines", "puntaje": 900},
+    ]
+    top = clasificacion(historial, "clasico")
+    assert len(top) == 1 and top[0]["puntaje"] == 70
