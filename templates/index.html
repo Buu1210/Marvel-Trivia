@@ -41,14 +41,19 @@
       <section id="usuario" hidden>
         <div class="card_alias">
           <h2>Bienvenido a Marvel Trivia</h2>
+
           <label for="alias">Tu alias</label>
+
           <input
             id="alias"
             name="alias"
             type="text"
             minlength="2"
             maxlength="20"
+            aria-describedby="error_alias"
           />
+
+          <p id="error_alias" role="alert" hidden></p>
 
           <button id="clasico" type="button">Modo Clásico</button>
           <button id="plus" type="button">Modo Plus</button>
@@ -274,7 +279,7 @@
 
         <ol id="lista_top" class="ranking_lista"></ol>
         <p id="estado_top" class="ranking_estado" role="status"></p>
-      </dialog> 
+      </dialog>
     </main>
   </body>
 </html>
