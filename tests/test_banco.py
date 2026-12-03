@@ -35,3 +35,9 @@ def test_no_se_repite_ninguna_pregunta():
     ]
 
     assert len(identificadores) == len(set(identificadores))
+
+def test_preguntas_salen_en_orden_de_dificultad():
+    orden_esperado = ["facil"] * 3 + ["intermedia"] * 3 + ["dificil"] * 3 + ["muy_dificil"]
+    for _ in range(20):  # se repite porque la selección es al azar
+        seleccion = seleccionar_preguntas()
+        assert [p.dificultad for p in seleccion] == orden_esperado
