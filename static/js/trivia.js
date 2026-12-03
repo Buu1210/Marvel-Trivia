@@ -42,7 +42,30 @@ const panelRanking = document.querySelector(".ranking");
 const listaRanking = document.querySelector("#lista_ranking");
 const estadoRanking = document.querySelector("#estado_ranking");
 
+// Modo Plus: sigue en modo demo (todo en el navegador, no se guarda).
+// Modo Clásico: usa las rutas del servidor y la partida se guarda al terminar.
 const urlBanco = "/api/preguntas-demo";
+
+// Nombres de los comodines en el servidor.
+const tiposComodinApi = {
+  escudo: "escudo",
+  texto: "pista_texto",
+  imagen: "pista_visual",
+};
+
+async function llamarApi(ruta, datos = {}) {
+  const respuesta = await fetch(ruta, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(datos),
+  });
+  const cuerpo = await respuesta.json().catch(() => ({}));
+  return { ok: respuesta.ok, datos: cuerpo };
+}
+
+function esClasico() {
+  return modoActual === "clasico";
+}
 const distribucion = [
   ["facil", 3],
   ["intermedia", 3],
@@ -83,6 +106,8 @@ const respuestasHistorial = [];
 const tarjetasPorPagina = 3;
 
 let preguntasDemo = [];
+let preguntaActual = null;
+let totalPreguntas = 10;
 let modoActual = "clasico";
 let posicion = 0;
 let aciertos = 0;
@@ -119,30 +144,53 @@ async function mostrarPartida(modo) {
     return;
   }
 
+  // El Modo Plus todavía no está conectado al servidor (MODOS_JUGABLES en app.py).
+  if (modo === "plus") {
+    alert("El Modo Plus todavía no está disponible. Por ahora puedes jugar el Modo Clásico.");
+    return;
+  }
+
   botonesModo.forEach((boton) => {
     boton.disabled = true;
   });
 
+  let primeraPregunta = null;
+
   try {
-    const respuesta = await fetch(urlBanco);
-    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+    if (modo === "clasico") {
+      const { ok, datos } = await llamarApi("/api/partida", {
+        alias: nombre,
+        modo: "clasico",
+      });
 
-    const banco = await respuesta.json();
-
-    preguntasDemo = distribucion.flatMap(([dificultad, cantidad]) => {
-      const candidatas = banco.filter(
-        (pregunta) => pregunta.dificultad === dificultad
-      );
-
-      if (candidatas.length < cantidad) {
-        throw new Error(`Faltan preguntas de nivel ${dificultad}`);
+      if (!ok) {
+        alert(datos.error || "No se pudo iniciar la partida.");
+        alias.focus();
+        return;
       }
 
-      return Array.from({ length: cantidad }, () => {
-        const indice = Math.floor(Math.random() * candidatas.length);
-        return candidatas.splice(indice, 1)[0];
+      primeraPregunta = datos.pregunta;
+    } else {
+      const respuesta = await fetch(urlBanco);
+      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+
+      const banco = await respuesta.json();
+
+      preguntasDemo = distribucion.flatMap(([dificultad, cantidad]) => {
+        const candidatas = banco.filter(
+          (pregunta) => pregunta.dificultad === dificultad
+        );
+
+        if (candidatas.length < cantidad) {
+          throw new Error(`Faltan preguntas de nivel ${dificultad}`);
+        }
+
+        return Array.from({ length: cantidad }, () => {
+          const indice = Math.floor(Math.random() * candidatas.length);
+          return candidatas.splice(indice, 1)[0];
+        });
       });
-    });
+    }
   } catch (error) {
     console.error("No se pudo cargar el banco de preguntas:", error);
     alert("No se pudieron cargar las preguntas.");
@@ -155,6 +203,9 @@ async function mostrarPartida(modo) {
 
   modoActual = modo;
   posicion = 0;
+  preguntaActual = modo === "clasico" ? primeraPregunta : preguntasDemo[0];
+  totalPreguntas =
+    modo === "clasico" ? primeraPregunta.total_preguntas : preguntasDemo.length;
   aciertos = 0;
   totalPlus = 0;
   paginaActual = 0;
@@ -195,7 +246,7 @@ function prepararTurno() {
 }
 
 function mostrarPregunta() {
-  const pregunta = preguntasDemo[posicion];
+  const pregunta = preguntaActual;
 
   respondida = false;
   escudoActivo = false;
@@ -204,13 +255,13 @@ function mostrarPregunta() {
   confirmar.disabled = false;
   siguiente.hidden = true;
   siguiente.textContent =
-    posicion === preguntasDemo.length - 1 ? "Ver resultados" : "Siguiente";
+    posicion === totalPreguntas - 1 ? "Ver resultados" : "Siguiente";
 
   enunciado.textContent = pregunta.enunciado;
 
   const unidad = modoActual === "clasico" ? "puntos" : "puntos base";
   progreso.textContent =
-    `Pregunta ${posicion + 1} de ${preguntasDemo.length} · ` +
+    `Pregunta ${posicion + 1} de ${totalPreguntas} · ` +
     `${dificultades[pregunta.dificultad]} · ${puntosBase()} ${unidad}`;
 
   opciones.replaceChildren();
@@ -239,7 +290,7 @@ function actualizarCartas() {
       modoActual !== "plus" ||
       respondida ||
       cartasUsadas.has(carta) ||
-      (carta === "extras" && preguntasDemo[posicion]?.extras?.length !== 2);
+      (carta === "extras" && preguntaActual?.extras?.length !== 2);
 
     boton.setAttribute("aria-pressed", cartasActivas.has(carta));
   });
@@ -258,7 +309,7 @@ botonesCarta.forEach((boton) => {
     cartasUsadas.add(carta);
 
     if (carta === "extras") {
-      const pregunta = preguntasDemo[posicion];
+      const pregunta = preguntaActual;
       pregunta.extras.forEach((texto, indice) => {
         agregarOpcion(texto, pregunta.opciones.length + indice);
       });
@@ -317,7 +368,12 @@ formulario.addEventListener("submit", (evento) => {
   const seleccion = opciones.querySelector("input:checked");
   if (respondida || !seleccion || seleccion.disabled) return;
 
-  const pregunta = preguntasDemo[posicion];
+  if (esClasico()) {
+    responderEnServidor(seleccion);
+    return;
+  }
+
+  const pregunta = preguntaActual;
   const indiceCorrecto = Number(pregunta.correcta);
   const acertaste = Number(seleccion.value) === indiceCorrecto;
 
@@ -379,26 +435,35 @@ formulario.addEventListener("submit", (evento) => {
 
 siguiente.addEventListener("click", () => {
   if (!respondida) return;
+
+  if (esClasico()) {
+    avanzarEnServidor();
+    return;
+  }
+
   posicion += 1;
 
   if (posicion < preguntasDemo.length) {
+    preguntaActual = preguntasDemo[posicion];
     prepararTurno();
     return;
   }
 
+  const puntajePlus = String(Math.round(totalPlus + 1e-9));
+  mostrarResultado(aciertos, preguntasDemo.length - aciertos, puntajePlus, "");
+});
+
+function mostrarResultado(aciertosFinal, erroresFinal, puntajeFinal, aviso) {
   respondida = false;
   formulario.hidden = true;
   siguiente.hidden = true;
   estadoCartas.textContent = "";
   progreso.textContent = "Partida terminada";
 
-  const puntajeFinal = modoActual === "clasico"
-    ? `${aciertos * 10}/${preguntasDemo.length * 10}`
-    : String(Math.round(totalPlus + 1e-9));
-
   const resumen =
-    `Aciertos: ${aciertos} · Errores: ${preguntasDemo.length - aciertos} · ` +
-    `Puntaje: ${puntajeFinal}`;
+    `Aciertos: ${aciertosFinal} · Errores: ${erroresFinal} · ` +
+    `Puntaje: ${puntajeFinal}` +
+    (aviso ? ` · ${aviso}` : "");
 
   mensaje.textContent = resumen;
   resumenHistorial.textContent = resumen;
@@ -411,7 +476,77 @@ siguiente.addEventListener("click", () => {
   cargarRanking(modoActual);
   mostrarHistorial();
   salirHistorial.focus();
-});
+}
+
+async function responderEnServidor(seleccion) {
+  confirmar.disabled = true;
+  const { ok, datos } = await llamarApi("/api/responder", {
+    opcion: Number(seleccion.value),
+  });
+  confirmar.disabled = false;
+
+  if (!ok) {
+    mensaje.textContent = datos.error || "No se pudo enviar la respuesta.";
+    return;
+  }
+
+  // Escudo: el primer error no cuenta y se puede elegir otra opción.
+  if (datos.segunda_oportunidad) {
+    escudoActivo = false;
+    seleccion.checked = false;
+    seleccion.disabled = true;
+    seleccion.closest("label").classList.add("respuesta_bloqueada");
+    mensaje.textContent = "El escudo bloqueó el error. Elige otra respuesta.";
+    opciones.querySelector("input:not(:disabled)")?.focus();
+    return;
+  }
+
+  escudoActivo = false;
+  respondida = true;
+  aciertos = datos.aciertos;
+  actualizarCartas();
+
+  respuestasHistorial.push({
+    enunciado: preguntaActual.enunciado,
+    correcta: preguntaActual.opciones[datos.opcion_correcta],
+    elegida: seleccion.closest("label").textContent.trim(),
+    acertaste: datos.correcta,
+  });
+
+  mensaje.textContent = datos.correcta ? "¡Correcto! +10 puntos." : "Incorrecto.";
+
+  confirmar.disabled = true;
+  opciones.querySelectorAll("input").forEach((radio) => {
+    radio.disabled = true;
+  });
+
+  siguiente.hidden = false;
+  siguiente.focus();
+}
+
+async function avanzarEnServidor() {
+  siguiente.disabled = true;
+  const { ok, datos } = await llamarApi("/api/siguiente");
+  siguiente.disabled = false;
+
+  if (datos.pregunta) {
+    preguntaActual = datos.pregunta;
+    posicion = datos.pregunta.numero_actual - 1;
+    prepararTurno();
+    return;
+  }
+
+  if (datos.terminada) {
+    // Si el guardado falló (P7), se avisa y no se dice que se guardó.
+    const aviso = ok
+      ? "Partida guardada."
+      : `${datos.error || "No se pudo guardar la partida."} La partida no se guardó.`;
+    mostrarResultado(datos.aciertos, datos.errores, `${datos.puntaje}/100`, aviso);
+    return;
+  }
+
+  mensaje.textContent = datos.error || "No se pudo avanzar.";
+}
 
 function mostrarHistorial() {
   const totalPaginas = Math.ceil(respuestasHistorial.length / tarjetasPorPagina);
@@ -476,7 +611,7 @@ function mostrarPremioRuleta() {
 function girarRuleta() {
   if (premioRuleta) return;
 
-  const disponibles = posicion === preguntasDemo.length - 1
+  const disponibles = posicion === totalPreguntas - 1
     ? premiosRuleta.slice(0, 3)
     : premiosRuleta;
 
@@ -519,7 +654,7 @@ function girarRuleta() {
 
 document.querySelectorAll("[data-comodin]").forEach((boton) => {
   boton.addEventListener("click", () => {
-    if (boton.disabled || respondida || !preguntasDemo[posicion]) return;
+    if (boton.disabled || respondida || !preguntaActual) return;
 
     comodinActual = boton.dataset.comodin;
     const [titulo, descripcion] = vistasComodin[comodinActual];
@@ -564,8 +699,13 @@ usarComodin.addEventListener("click", () => {
     return;
   }
 
-  const pregunta = preguntasDemo[posicion];
+  const pregunta = preguntaActual;
   if (!pregunta || respondida || !(usosComodines[comodinActual] > 0)) return;
+
+  if (esClasico()) {
+    usarComodinEnServidor();
+    return;
+  }
 
   if (comodinActual === "escudo") {
     if (escudoActivo) return;
@@ -598,6 +738,43 @@ usarComodin.addEventListener("click", () => {
   usarComodin.hidden = true;
   ventanaComodin.querySelector(".cerrar_comodin").focus();
 });
+
+async function usarComodinEnServidor() {
+  if (comodinActual === "escudo" && escudoActivo) return;
+
+  usarComodin.disabled = true;
+  const { ok, datos } = await llamarApi("/api/comodin", {
+    tipo: tiposComodinApi[comodinActual],
+  });
+  usarComodin.disabled = false;
+
+  if (!ok) {
+    mensajeComodin.textContent = datos.error || "No se pudo usar el comodín.";
+    usarComodin.hidden = true;
+    return;
+  }
+
+  usosComodines[comodinActual] -= 1;
+
+  if (comodinActual === "escudo") {
+    escudoActivo = true;
+    mensaje.textContent = "Escudo activado. Si fallas, tendrás otro intento.";
+    ventanaComodin.close();
+    return;
+  }
+
+  if (comodinActual === "texto") {
+    mensajeComodin.textContent = datos.pista;
+  } else {
+    imagenComodin.src = `${imagenComodin.dataset.base}${datos.imagen}`;
+    imagenComodin.alt = "Pista visual de la pregunta actual";
+    imagenComodin.hidden = false;
+    mensajeComodin.textContent = "";
+  }
+
+  usarComodin.hidden = true;
+  ventanaComodin.querySelector(".cerrar_comodin").focus();
+}
 
 const ventanaTop = document.querySelector("#ventana_top");
 const botonesTop = [...ventanaTop.querySelectorAll("[data-top-modo]")];
