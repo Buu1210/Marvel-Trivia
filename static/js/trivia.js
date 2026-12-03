@@ -37,6 +37,7 @@ const paginaHistorial = document.querySelector("#pagina_historial");
 const anteriorHistorial = document.querySelector("#historial_anterior");
 const siguienteHistorial = document.querySelector("#historial_siguiente");
 const salirHistorial = document.querySelector("#salir_historial");
+const jugarDeNuevo = document.querySelector("#jugar_de_nuevo");
 
 const panelRanking = document.querySelector(".ranking");
 const listaRanking = document.querySelector("#lista_ranking");
@@ -472,10 +473,10 @@ function mostrarResultado(aciertosFinal, erroresFinal, puntajeFinal, aviso) {
   cartasPlus.hidden = true;
   historialPartida.hidden = false;
 
-  salirHistorial.before(panelRanking);
+  salirHistorial.parentElement.before(panelRanking);
   cargarRanking(modoActual);
   mostrarHistorial();
-  salirHistorial.focus();
+  jugarDeNuevo.focus();
 }
 
 async function responderEnServidor(seleccion) {
@@ -588,6 +589,17 @@ siguienteHistorial.addEventListener("click", () => {
   if (siguienteHistorial.disabled) return;
   paginaActual += 1;
   mostrarHistorial();
+});
+
+// RF7: volver a la pantalla del alias con el mismo nombre ya escrito.
+// La nueva partida empieza desde cero y el historial guardado no se toca.
+jugarDeNuevo.addEventListener("click", () => {
+  consultaRanking?.abort();
+  historialPartida.hidden = true;
+  tablero.hidden = true;
+  usuario.hidden = false;
+  alias.focus();
+  alias.select();
 });
 
 salirHistorial.addEventListener("click", () => {
@@ -871,4 +883,4 @@ botonesTop.forEach((boton) => {
 ventanaTop.addEventListener("close", () => {
   consultaRanking?.abort();
   botonTop.focus();
-});
+});
