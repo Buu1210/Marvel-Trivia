@@ -1,18 +1,16 @@
 const portada = document.querySelector("#portada");
 const usuario = document.querySelector("#usuario");
 const alias = document.querySelector("#alias");
+const iniciar = document.querySelector("#iniciar");
+const botonTop = document.querySelector("#top");
 const tablero = document.querySelector("#preguntas_clasico");
 const tableroPreguntas = tablero.querySelector(".tablero");
 const cartasPlus = document.querySelector("#cards_plus");
 const aliasPartida = document.querySelector("#alias_partida");
-const iniciar = document.querySelector("#iniciar");
-
 const botonesModo = [
   document.querySelector("#clasico"),
   document.querySelector("#plus"),
 ];
-
-const urlBanco = "/api/preguntas-demo";
 
 const formulario = document.querySelector("#form_pregunta");
 const enunciado = document.querySelector("#enunciado");
@@ -23,6 +21,7 @@ const confirmar = document.querySelector("#confirmar");
 const siguiente = document.querySelector("#siguiente");
 const estadoCartas = document.querySelector("#estado_cartas");
 const botonesCarta = [...cartasPlus.querySelectorAll("[data-carta]")];
+const botonIronMan = cartasPlus.querySelector('[data-comodin="ruleta"]');
 
 const ventanaComodin = document.querySelector("#ventana_comodin");
 const tituloComodin = document.querySelector("#titulo_comodin");
@@ -38,6 +37,18 @@ const paginaHistorial = document.querySelector("#pagina_historial");
 const anteriorHistorial = document.querySelector("#historial_anterior");
 const siguienteHistorial = document.querySelector("#historial_siguiente");
 const salirHistorial = document.querySelector("#salir_historial");
+
+const panelRanking = document.querySelector(".ranking");
+const listaRanking = document.querySelector("#lista_ranking");
+const estadoRanking = document.querySelector("#estado_ranking");
+
+const urlBanco = "/api/preguntas-demo";
+const distribucion = [
+  ["facil", 3],
+  ["intermedia", 3],
+  ["dificil", 3],
+  ["muy_dificil", 1],
+];
 
 const dificultades = {
   facil: "Fácil",
@@ -88,6 +99,7 @@ let comodinActual = "";
 let relojHasta = null;
 let intervaloReloj = null;
 let versionReloj = 0;
+let consultaRanking = null;
 
 iniciar.addEventListener("click", () => {
   portada.hidden = true;
@@ -116,12 +128,6 @@ async function mostrarPartida(modo) {
     if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
 
     const banco = await respuesta.json();
-    const distribucion = [
-      ["facil", 3],
-      ["intermedia", 3],
-      ["dificil", 3],
-      ["muy_dificil", 1],
-    ];
 
     preguntasDemo = distribucion.flatMap(([dificultad, cantidad]) => {
       const candidatas = banco.filter(
@@ -139,7 +145,7 @@ async function mostrarPartida(modo) {
     });
   } catch (error) {
     console.error("No se pudo cargar el banco de preguntas:", error);
-    alert("No se pudieron cargar las preguntas. Revisa la ruta del banco JSON.");
+    alert("No se pudieron cargar las preguntas.");
     return;
   } finally {
     botonesModo.forEach((boton) => {
@@ -153,6 +159,7 @@ async function mostrarPartida(modo) {
   totalPlus = 0;
   paginaActual = 0;
   respuestasHistorial.length = 0;
+
   cartasUsadas.clear();
   usosComodines = { escudo: 1, texto: 1, imagen: 1 };
   premioRuleta = null;
@@ -164,8 +171,10 @@ async function mostrarPartida(modo) {
   tablero.hidden = false;
   tableroPreguntas.hidden = false;
   historialPartida.hidden = true;
+  tableroPreguntas.append(panelRanking);
 
   prepararTurno();
+  cargarRanking(modo);
 }
 
 function puntosBase() {
@@ -198,8 +207,8 @@ function mostrarPregunta() {
     posicion === preguntasDemo.length - 1 ? "Ver resultados" : "Siguiente";
 
   enunciado.textContent = pregunta.enunciado;
-  const unidad = modoActual === "clasico" ? "puntos" : "puntos base";
 
+  const unidad = modoActual === "clasico" ? "puntos" : "puntos base";
   progreso.textContent =
     `Pregunta ${posicion + 1} de ${preguntasDemo.length} · ` +
     `${dificultades[pregunta.dificultad]} · ${puntosBase()} ${unidad}`;
@@ -234,6 +243,10 @@ function actualizarCartas() {
 
     boton.setAttribute("aria-pressed", cartasActivas.has(carta));
   });
+
+  if (botonIronMan) {
+    botonIronMan.disabled = respondida || premioRuleta !== null;
+  }
 }
 
 botonesCarta.forEach((boton) => {
@@ -246,7 +259,6 @@ botonesCarta.forEach((boton) => {
 
     if (carta === "extras") {
       const pregunta = preguntasDemo[posicion];
-
       pregunta.extras.forEach((texto, indice) => {
         agregarOpcion(texto, pregunta.opciones.length + indice);
       });
@@ -367,7 +379,6 @@ formulario.addEventListener("submit", (evento) => {
 
 siguiente.addEventListener("click", () => {
   if (!respondida) return;
-
   posicion += 1;
 
   if (posicion < preguntasDemo.length) {
@@ -381,10 +392,9 @@ siguiente.addEventListener("click", () => {
   estadoCartas.textContent = "";
   progreso.textContent = "Partida terminada";
 
-  const puntajeFinal =
-    modoActual === "clasico"
-      ? `${aciertos * 10}/${preguntasDemo.length * 10}`
-      : String(Math.round(totalPlus + 1e-9));
+  const puntajeFinal = modoActual === "clasico"
+    ? `${aciertos * 10}/${preguntasDemo.length * 10}`
+    : String(Math.round(totalPlus + 1e-9));
 
   const resumen =
     `Aciertos: ${aciertos} · Errores: ${preguntasDemo.length - aciertos} · ` +
@@ -397,6 +407,8 @@ siguiente.addEventListener("click", () => {
   cartasPlus.hidden = true;
   historialPartida.hidden = false;
 
+  salirHistorial.before(panelRanking);
+  cargarRanking(modoActual);
   mostrarHistorial();
   salirHistorial.focus();
 });
@@ -444,6 +456,7 @@ siguienteHistorial.addEventListener("click", () => {
 });
 
 salirHistorial.addEventListener("click", () => {
+  consultaRanking?.abort();
   historialPartida.hidden = true;
   tablero.hidden = true;
   portada.hidden = false;
@@ -455,7 +468,6 @@ function mostrarPremioRuleta() {
     `Ganaste: ${premioRuleta.nombre}.` + (premioRuleta.detalle || "");
 
   usarComodin.hidden = true;
-
   if (ventanaComodin.open) {
     ventanaComodin.querySelector(".cerrar_comodin").focus();
   }
@@ -464,21 +476,21 @@ function mostrarPremioRuleta() {
 function girarRuleta() {
   if (premioRuleta) return;
 
-  const disponibles =
-    posicion === preguntasDemo.length - 1 ? premiosRuleta.slice(0, 3) : premiosRuleta;
+  const disponibles = posicion === preguntasDemo.length - 1
+    ? premiosRuleta.slice(0, 3)
+    : premiosRuleta;
 
   const elegido = disponibles[Math.floor(Math.random() * disponibles.length)];
   const sorteo = { nombre: elegido.nombre, girando: true };
 
   premioRuleta = sorteo;
+  actualizarCartas();
   comodinesTurno += 1;
   usarComodin.disabled = true;
   mensajeComodin.textContent = "Girando…";
 
   const destino = `rotate(${360 * 4 + (360 - elegido.angulo)}deg)`;
-  const reducirMovimiento = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
+  const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const animacion = ruletaComodin.animate(
     [{ transform: "rotate(0deg)" }, { transform: destino }],
@@ -497,7 +509,6 @@ function girarRuleta() {
     if (elegido.nombre === "Comodín extra") {
       const tipos = Object.keys(usosComodines);
       const extra = tipos[Math.floor(Math.random() * tipos.length)];
-
       usosComodines[extra] += 1;
       sorteo.detalle = ` Recibiste un uso adicional de ${vistasComodin[extra][0]}.`;
     }
@@ -508,7 +519,7 @@ function girarRuleta() {
 
 document.querySelectorAll("[data-comodin]").forEach((boton) => {
   boton.addEventListener("click", () => {
-    if (respondida || !preguntasDemo[posicion]) return;
+    if (boton.disabled || respondida || !preguntasDemo[posicion]) return;
 
     comodinActual = boton.dataset.comodin;
     const [titulo, descripcion] = vistasComodin[comodinActual];
@@ -586,4 +597,101 @@ usarComodin.addEventListener("click", () => {
 
   usarComodin.hidden = true;
   ventanaComodin.querySelector(".cerrar_comodin").focus();
+});
+
+const ventanaTop = document.querySelector("#ventana_top");
+const botonesTop = [...ventanaTop.querySelectorAll("[data-top-modo]")];
+
+const rankingPartida = {
+  titulo: document.querySelector("#titulo_ranking"),
+  lista: listaRanking,
+  estado: estadoRanking,
+};
+
+const rankingPortada = {
+  titulo: document.querySelector("#titulo_top"),
+  lista: document.querySelector("#lista_top"),
+  estado: document.querySelector("#estado_top"),
+};
+
+async function cargarRanking(modo, vista = rankingPartida) {
+  consultaRanking?.abort();
+
+  const controlador = new AbortController();
+  consultaRanking = controlador;
+
+  const modoApi = modo === "plus" ? "comodines" : "clasico";
+  const nombreModo = modo === "plus" ? "Plus" : "Clásico";
+  const { titulo, lista, estado } = vista;
+
+  titulo.textContent = `Top 5 · ${nombreModo}`;
+  lista.replaceChildren();
+  estado.textContent = "Cargando clasificación…";
+
+  try {
+    const respuesta = await fetch(`/api/clasificacion?modo=${modoApi}`, {
+      signal: controlador.signal,
+      cache: "no-store",
+    });
+
+    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+
+    const { partidas } = await respuesta.json();
+    if (controlador.signal.aborted) return;
+
+    const filas = partidas.map(({ alias, puntaje }, indice) => {
+      const fila = document.createElement("li");
+      fila.className = "ranking_fila";
+
+      const posicion = document.createElement("span");
+      posicion.className = "ranking_posicion";
+      posicion.textContent = `${indice + 1}.`;
+
+      const nombre = document.createElement("span");
+      nombre.className = "ranking_alias";
+      nombre.textContent = alias;
+
+      const puntos = document.createElement("strong");
+      puntos.className = "ranking_puntos";
+      puntos.textContent = `${puntaje} pts`;
+
+      fila.append(posicion, nombre, puntos);
+      return fila;
+    });
+
+    lista.replaceChildren(...filas);
+    estado.textContent = filas.length
+      ? ""
+      : "Aún no hay partidas guardadas en este modo.";
+  } catch (error) {
+    if (controlador.signal.aborted) return;
+
+    console.error("Error al cargar la clasificación:", error);
+    estado.textContent = "No se pudo cargar la clasificación.";
+  }
+}
+
+function seleccionarModoTop(modo) {
+  botonesTop.forEach((boton) => {
+    boton.setAttribute("aria-pressed", boton.dataset.topModo === modo);
+  });
+
+  cargarRanking(modo, rankingPortada);
+}
+
+botonTop.addEventListener("click", () => {
+  ventanaTop.showModal();
+  seleccionarModoTop("clasico");
+  botonesTop[0].focus();
+});
+
+botonesTop.forEach((boton) => {
+  boton.addEventListener("click", () => {
+    seleccionarModoTop(boton.dataset.topModo);
+  });
+});
+
+ventanaTop.addEventListener("close", () => {
+  consultaRanking?.abort();
+  botonTop.focus();
 });
