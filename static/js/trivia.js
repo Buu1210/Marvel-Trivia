@@ -56,7 +56,10 @@ const vistasComodin = {
   ruleta: ["Ruleta", "Estos son los premios que puedes obtener."],
   escudo: ["Respuesta escudo", "Si fallas, podrás elegir otra respuesta."],
   texto: ["Pista textual", "Confirma para ver la pista de esta pregunta."],
-  imagen: ["Pista ilustrativa", "Confirma para ver la imagen de esta pregunta."],
+  imagen: [
+    "Pista ilustrativa",
+    "Confirma para ver la imagen de esta pregunta.",
+  ],
 };
 
 const premiosRuleta = [
@@ -125,7 +128,7 @@ async function mostrarPartida(modo) {
 
     preguntasDemo = distribucion.flatMap(([dificultad, cantidad]) => {
       const candidatas = banco.filter(
-        (pregunta) => pregunta.dificultad === dificultad
+        (pregunta) => pregunta.dificultad === dificultad,
       );
 
       if (candidatas.length < cantidad) {
@@ -139,7 +142,9 @@ async function mostrarPartida(modo) {
     });
   } catch (error) {
     console.error("No se pudo cargar el banco de preguntas:", error);
-    alert("No se pudieron cargar las preguntas. Revisa la ruta del banco JSON.");
+    alert(
+      "No se pudieron cargar las preguntas. Revisa la ruta del banco JSON.",
+    );
     return;
   } finally {
     botonesModo.forEach((boton) => {
@@ -166,6 +171,8 @@ async function mostrarPartida(modo) {
   historialPartida.hidden = true;
 
   prepararTurno();
+  cargarRanking(modo);
+  iniciarRankingEnVivo(modo);
 }
 
 function puntosBase() {
@@ -234,6 +241,10 @@ function actualizarCartas() {
 
     boton.setAttribute("aria-pressed", cartasActivas.has(carta));
   });
+  const botonIronMan = cartasPlus.querySelector('[data-comodin="ruleta"]');
+  if (botonIronMan) {
+    botonIronMan.disabled = respondida || premioRuleta !== null;
+  }
 }
 
 botonesCarta.forEach((boton) => {
@@ -396,15 +407,21 @@ siguiente.addEventListener("click", () => {
   tableroPreguntas.hidden = true;
   cartasPlus.hidden = true;
   historialPartida.hidden = false;
+  detenerRankingEnVivo();
 
   mostrarHistorial();
   salirHistorial.focus();
 });
 
 function mostrarHistorial() {
-  const totalPaginas = Math.ceil(respuestasHistorial.length / tarjetasPorPagina);
+  const totalPaginas = Math.ceil(
+    respuestasHistorial.length / tarjetasPorPagina,
+  );
   const inicio = paginaActual * tarjetasPorPagina;
-  const respuestas = respuestasHistorial.slice(inicio, inicio + tarjetasPorPagina);
+  const respuestas = respuestasHistorial.slice(
+    inicio,
+    inicio + tarjetasPorPagina,
+  );
 
   tarjetasHistorial.replaceChildren();
 
@@ -465,19 +482,22 @@ function girarRuleta() {
   if (premioRuleta) return;
 
   const disponibles =
-    posicion === preguntasDemo.length - 1 ? premiosRuleta.slice(0, 3) : premiosRuleta;
+    posicion === preguntasDemo.length - 1
+      ? premiosRuleta.slice(0, 3)
+      : premiosRuleta;
 
   const elegido = disponibles[Math.floor(Math.random() * disponibles.length)];
   const sorteo = { nombre: elegido.nombre, girando: true };
 
   premioRuleta = sorteo;
+  actualizarCartas();
   comodinesTurno += 1;
   usarComodin.disabled = true;
   mensajeComodin.textContent = "Girando…";
 
   const destino = `rotate(${360 * 4 + (360 - elegido.angulo)}deg)`;
   const reducirMovimiento = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
+    "(prefers-reduced-motion: reduce)",
   ).matches;
 
   const animacion = ruletaComodin.animate(
@@ -485,7 +505,7 @@ function girarRuleta() {
     {
       duration: reducirMovimiento ? 0 : 1900,
       easing: "cubic-bezier(.15,.7,.2,1)",
-    }
+    },
   );
 
   animacion.onfinish = () => {
@@ -587,3 +607,97 @@ usarComodin.addEventListener("click", () => {
   usarComodin.hidden = true;
   ventanaComodin.querySelector(".cerrar_comodin").focus();
 });
+
+async function cargarRanking(modo) {
+  const lista = document.querySelector("#lista_ranking");
+  const estado = document.querySelector("#estado_ranking");
+
+  // En Flask, Modo Plus se llama "comodines".
+  const modoApi = modo === "plus" ? "comodines" : "clasico";
+
+  lista.replaceChildren();
+  estado.textContent = "Cargando ranking…";
+
+  try {
+    const respuesta = await fetch(`/api/clasificacion?modo=${modoApi}`);
+    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+
+    const { partidas } = await respuesta.json();
+
+    if (partidas.length === 0) {
+      estado.textContent = "Aún no hay partidas guardadas.";
+      return;
+    }
+
+    for (const { alias, puntaje } of partidas) {
+      const fila = document.createElement("li");
+      fila.textContent = `${alias} · ${puntaje} puntos`;
+      lista.append(fila);
+    }
+
+    estado.textContent = "";
+  } catch (error) {
+    console.error("Error al cargar el ranking:", error);
+    estado.textContent = "No se pudo cargar el ranking.";
+  }
+}
+
+const rutaRankingEnVivo = null; // Cuando esté lista: "/api/ranking-en-vivo"
+let consultaRankingEnVivo = null;
+
+function detenerRankingEnVivo() {
+  consultaRankingEnVivo?.abort();
+  consultaRankingEnVivo = null;
+}
+
+function iniciarRankingEnVivo(modo) {
+  detenerRankingEnVivo();
+
+  const lista = document.querySelector("#lista_ranking");
+  const estado = document.querySelector("#estado_ranking");
+
+  lista.replaceChildren();
+
+  if (!rutaRankingEnVivo) {
+    estado.textContent = "Ranking en vivo pendiente de conexión.";
+    return;
+  }
+
+  const modoApi = modo === "plus" ? "comodines" : "clasico";
+  const url = `${rutaRankingEnVivo}?modo=${modoApi}`;
+  const controlador = new AbortController();
+  consultaRankingEnVivo = controlador;
+
+  estado.textContent = "Cargando ranking en vivo…";
+
+  async function actualizar() {
+    if (controlador.signal.aborted) return;
+
+    try {
+      const respuesta = await fetch(url, { signal: controlador.signal });
+      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+
+      const { partidas } = await respuesta.json();
+      if (controlador.signal.aborted) return;
+
+      const filas = partidas.map(({ alias, puntaje }) => {
+        const fila = document.createElement("li");
+        fila.textContent = `${alias} · ${puntaje} puntos`;
+        return fila;
+      });
+
+      lista.replaceChildren(...filas);
+      estado.textContent = filas.length ? "" : "Aún no hay jugadores activos.";
+    } catch (error) {
+      if (!controlador.signal.aborted) {
+        estado.textContent = "No se pudo actualizar el ranking.";
+      }
+    }
+
+    if (!controlador.signal.aborted) {
+      setTimeout(actualizar, 2000);
+    }
+  }
+
+  actualizar();
+}

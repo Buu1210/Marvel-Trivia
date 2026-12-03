@@ -71,6 +71,14 @@
               aria-label="Cartas"
               hidden
             >
+              <button type="button" data-comodin="ruleta" aria-label="Ruleta">
+                <img
+                  src="{{ url_for('static', filename='icons/ironman.png') }}"
+                  width="24"
+                  height="24"
+                  alt=""
+                />
+              </button>
               <button
                 type="button"
                 data-carta="reloj"
@@ -118,14 +126,6 @@
 
         <div class="tablero">
           <aside class="iconos_partida">
-            <button type="button" data-comodin="ruleta" aria-label="Ruleta">
-              <img
-                src="{{ url_for('static', filename='icons/ironman.png') }}"
-                width="24"
-                height="24"
-                alt=""
-              />
-            </button>
             <button
               type="button"
               data-comodin="escudo"
@@ -186,9 +186,8 @@
 
           <aside class="ranking" aria-label="Clasificación">
             <h2>Ranking</h2>
-            <ol>
-              <li>puntos</li>
-            </ol>
+            <ol id="lista_ranking"></ol>
+            <p id="estado_ranking" role="status"></p>
           </aside>
         </div>
 
@@ -227,7 +226,7 @@
       <dialog id="ventana_comodin" aria-labelledby="titulo_comodin">
         <form method="dialog">
           <button class="cerrar_comodin" aria-label="Cerrar" autofocus>
-            ×
+            X
           </button>
         </form>
 
