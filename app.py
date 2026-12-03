@@ -156,6 +156,7 @@ def responder_pregunta():
         return jsonify({"error": str(error)}), 400
 
 
+
 @app.post("/api/siguiente")
 def siguiente_pregunta():
     """Avanza o guarda la partida cuando termina."""
@@ -164,33 +165,24 @@ def siguiente_pregunta():
         return jsonify({"error": "No hay una partida activa."}), 400
 
     try:
-        partida_actual.siguiente()
+        # Solo avanzar si la partida todavía no ha terminado.
+        if not partida_actual.terminada:
+            partida_actual.siguiente()
 
+        # Si terminó, guardar el resultado una sola vez.
         if partida_actual.terminada:
 
             if not partida_actual.guardada:
-                try:
-                    registro = guardar_partida(
-                        RUTA_HISTORIAL,
-                        partida_actual.alias,
-                        modo_actual,
-                        partida_actual.aciertos,
-                        partida_actual.errores,
-                        partida_actual.puntaje
-                    )
+                registro = guardar_partida(
+                    RUTA_HISTORIAL,
+                    partida_actual.alias,
+                    modo_actual,
+                    partida_actual.aciertos,
+                    partida_actual.errores,
+                    partida_actual.puntaje
+                )
 
-                    # Solo marcar como guardada después de confirmar
-                    # que guardar_partida terminó correctamente.
-                    partida_actual.guardada = True
-
-                except HistorialError as error:
-                    return jsonify({
-                        "error": str(error),
-                        "terminada": True,
-                        "guardada": False,
-                        **respuesta_partida()
-                    }), 500
-
+                partida_actual.guardada = True
             else:
                 registro = None
 
@@ -208,8 +200,17 @@ def siguiente_pregunta():
             **respuesta_partida()
         }), 200
 
+    except HistorialError as error:
+        return jsonify({
+            "error": str(error),
+            "terminada": partida_actual.terminada,
+            "guardada": False,
+            **respuesta_partida()
+        }), 500
+
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
+
 
 
 @app.post("/api/comodin")
