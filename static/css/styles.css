@@ -736,3 +736,133 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+
+/* Top 5 de la portada */
+#ventana_top {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100svh - 32px);
+  padding: clamp(16px, 4vw, 26px);
+  border: 1px solid #55466b;
+  border-radius: 0 20px;
+  background: #10131f;
+  color: #f5f5fb;
+  font-family: Arial, sans-serif;
+}
+
+#ventana_top::backdrop {
+  background: rgb(5 7 13 / 78%);
+}
+
+.top_encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+#titulo_top {
+  margin: 0;
+  color: #9eb0ff;
+  font-size: 1.3rem;
+}
+
+.top_cerrar {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #55466b;
+  border-radius: 50%;
+  background: #191c2b;
+  color: #fff;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.top_modos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.top_modos button {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #55466b;
+  border-radius: 0 8px;
+  background: #191c2b;
+  color: #f5f5fb;
+  font: 700 0.95rem Arial, sans-serif;
+  cursor: pointer;
+}
+
+.top_modos button[aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(90deg, #ffa100, #ff5100);
+  color: #17120a;
+}
+
+#ventana_top button:focus-visible {
+  outline: 2px solid #9eb0ff;
+  outline-offset: 3px;
+}
+
+/* Filas compartidas por el Top y el panel de la partida */
+.ranking .ranking_lista,
+#ventana_top .ranking_lista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking .ranking_lista li + li {
+  margin-top: 0;
+}
+
+.ranking_fila {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-bottom: 1px solid #34354b;
+  font-size: 0.88rem;
+}
+
+.ranking_posicion {
+  color: #9eb0ff;
+}
+
+.ranking_alias {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ranking_puntos {
+  color: #ffb640;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking_estado {
+  margin: 12px 0 0;
+  color: #c8cce0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.ranking_estado:empty {
+  display: none;
+}
+
+#preguntas_clasico #historial_partida .ranking {
+  width: min(100%, 420px);
+  margin: 0 auto;
+}
