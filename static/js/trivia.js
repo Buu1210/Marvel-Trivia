@@ -1,6 +1,7 @@
 const portada = document.querySelector("#portada");
 const usuario = document.querySelector("#usuario");
 const alias = document.querySelector("#alias");
+const errorAlias = document.querySelector("#error_alias");
 const iniciar = document.querySelector("#iniciar");
 const botonTop = document.querySelector("#top");
 const tablero = document.querySelector("#preguntas_clasico");
@@ -43,7 +44,8 @@ const panelRanking = document.querySelector(".ranking");
 const listaRanking = document.querySelector("#lista_ranking");
 const estadoRanking = document.querySelector("#estado_ranking");
 
-// Modo Plus: sigue en modo demo (todo en el navegador, no se guarda).
+// Modo Plus: desactivado. Su cargador demo se conserva para desarrollo futuro;
+// la ruta temporal ya no existe y deberá sustituirse antes de habilitarlo.
 // Modo Clásico: usa las rutas del servidor y la partida se guarda al terminar.
 const urlBanco = "/api/preguntas-demo";
 
@@ -91,7 +93,10 @@ const vistasComodin = {
   ruleta: ["Ruleta", "Estos son los premios que puedes obtener."],
   escudo: ["Respuesta escudo", "Si fallas, podrás elegir otra respuesta."],
   texto: ["Pista textual", "Confirma para ver la pista de esta pregunta."],
-  imagen: ["Pista ilustrativa", "Confirma para ver la imagen de esta pregunta."],
+  imagen: [
+    "Pista ilustrativa",
+    "Confirma para ver la imagen de esta pregunta.",
+  ],
 };
 
 const premiosRuleta = [
@@ -136,18 +141,31 @@ iniciar.addEventListener("click", () => {
 botonesModo[0].addEventListener("click", () => mostrarPartida("clasico"));
 botonesModo[1].addEventListener("click", () => mostrarPartida("plus"));
 
+function limpiarErrorAlias() {
+  errorAlias.textContent = "";
+  errorAlias.hidden = true;
+  alias.removeAttribute("aria-invalid");
+}
+
+alias.addEventListener("input", limpiarErrorAlias);
+
 async function mostrarPartida(modo) {
   const nombre = alias.value.trim();
+  limpiarErrorAlias();
 
   if (nombre.length < 2 || nombre.length > 20) {
-    alert("Escribe un alias de 2 a 20 caracteres.");
+    errorAlias.textContent = "Escribe un alias de 2 a 20 caracteres.";
+    errorAlias.hidden = false;
+    alias.setAttribute("aria-invalid", "true");
     alias.focus();
     return;
   }
 
   // El Modo Plus todavía no está conectado al servidor (MODOS_JUGABLES en app.py).
   if (modo === "plus") {
-    alert("El Modo Plus todavía no está disponible. Por ahora puedes jugar el Modo Clásico.");
+    alert(
+      "El Modo Plus todavía no está disponible. Por ahora puedes jugar el Modo Clásico.",
+    );
     return;
   }
 
@@ -179,7 +197,7 @@ async function mostrarPartida(modo) {
 
       preguntasDemo = distribucion.flatMap(([dificultad, cantidad]) => {
         const candidatas = banco.filter(
-          (pregunta) => pregunta.dificultad === dificultad
+          (pregunta) => pregunta.dificultad === dificultad,
         );
 
         if (candidatas.length < cantidad) {
@@ -514,7 +532,9 @@ async function responderEnServidor(seleccion) {
     acertaste: datos.correcta,
   });
 
-  mensaje.textContent = datos.correcta ? "¡Correcto! +10 puntos." : "Incorrecto.";
+  mensaje.textContent = datos.correcta
+    ? "¡Correcto! +10 puntos."
+    : "Incorrecto.";
 
   confirmar.disabled = true;
   opciones.querySelectorAll("input").forEach((radio) => {
@@ -542,7 +562,12 @@ async function avanzarEnServidor() {
     const aviso = ok
       ? "Partida guardada."
       : `${datos.error || "No se pudo guardar la partida."} La partida no se guardó.`;
-    mostrarResultado(datos.aciertos, datos.errores, `${datos.puntaje}/100`, aviso);
+    mostrarResultado(
+      datos.aciertos,
+      datos.errores,
+      `${datos.puntaje}/100`,
+      aviso,
+    );
     return;
   }
 
@@ -550,9 +575,14 @@ async function avanzarEnServidor() {
 }
 
 function mostrarHistorial() {
-  const totalPaginas = Math.ceil(respuestasHistorial.length / tarjetasPorPagina);
+  const totalPaginas = Math.ceil(
+    respuestasHistorial.length / tarjetasPorPagina,
+  );
   const inicio = paginaActual * tarjetasPorPagina;
-  const respuestas = respuestasHistorial.slice(inicio, inicio + tarjetasPorPagina);
+  const respuestas = respuestasHistorial.slice(
+    inicio,
+    inicio + tarjetasPorPagina,
+  );
 
   tarjetasHistorial.replaceChildren();
 
@@ -623,9 +653,8 @@ function mostrarPremioRuleta() {
 function girarRuleta() {
   if (premioRuleta) return;
 
-  const disponibles = posicion === totalPreguntas - 1
-    ? premiosRuleta.slice(0, 3)
-    : premiosRuleta;
+  const disponibles =
+    posicion === totalPreguntas - 1 ? premiosRuleta.slice(0, 3) : premiosRuleta;
 
   const elegido = disponibles[Math.floor(Math.random() * disponibles.length)];
   const sorteo = { nombre: elegido.nombre, girando: true };
@@ -637,14 +666,16 @@ function girarRuleta() {
   mensajeComodin.textContent = "Girando…";
 
   const destino = `rotate(${360 * 4 + (360 - elegido.angulo)}deg)`;
-  const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducirMovimiento = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
 
   const animacion = ruletaComodin.animate(
     [{ transform: "rotate(0deg)" }, { transform: destino }],
     {
       duration: reducirMovimiento ? 0 : 1900,
       easing: "cubic-bezier(.15,.7,.2,1)",
-    }
+    },
   );
 
   animacion.onfinish = () => {
@@ -883,4 +914,4 @@ botonesTop.forEach((boton) => {
 ventanaTop.addEventListener("close", () => {
   consultaRanking?.abort();
   botonTop.focus();
-});
+});
