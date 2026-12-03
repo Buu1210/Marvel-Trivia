@@ -71,6 +71,14 @@
               aria-label="Cartas"
               hidden
             >
+              <button type="button" data-comodin="ruleta" aria-label="Ruleta">
+                <img
+                  src="{{ url_for('static', filename='icons/ironman.png') }}"
+                  width="24"
+                  height="24"
+                  alt=""
+                />
+              </button>
               <button
                 type="button"
                 data-carta="reloj"
@@ -118,14 +126,6 @@
 
         <div class="tablero">
           <aside class="iconos_partida">
-            <button type="button" data-comodin="ruleta" aria-label="Ruleta">
-              <img
-                src="{{ url_for('static', filename='icons/ironman.png') }}"
-                width="24"
-                height="24"
-                alt=""
-              />
-            </button>
             <button
               type="button"
               data-comodin="escudo"
@@ -184,11 +184,10 @@
             <button id="siguiente" type="button" hidden>Siguiente</button>
           </div>
 
-          <aside class="ranking" aria-label="Clasificación">
-            <h2>Ranking</h2>
-            <ol>
-              <li>puntos</li>
-            </ol>
+          <aside class="ranking" aria-labelledby="titulo_ranking">
+            <h2 id="titulo_ranking">Top 5</h2>
+            <ol id="lista_ranking" class="ranking_lista"></ol>
+            <p id="estado_ranking" class="ranking_estado" role="status"></p>
           </aside>
         </div>
 
@@ -227,7 +226,7 @@
       <dialog id="ventana_comodin" aria-labelledby="titulo_comodin">
         <form method="dialog">
           <button class="cerrar_comodin" aria-label="Cerrar" autofocus>
-            ×
+            X
           </button>
         </form>
 
@@ -250,6 +249,29 @@
         <p id="mensaje_comodin" role="status"></p>
         <button id="usar_comodin" type="button" hidden>Confirmar uso</button>
       </dialog>
+      <dialog id="ventana_top" aria-labelledby="titulo_top">
+        <header class="top_encabezado">
+          <h2 id="titulo_top">Top 5 · Clásico</h2>
+
+          <form method="dialog">
+            <button class="top_cerrar" type="submit" aria-label="Cerrar Top 5">
+              ×
+            </button>
+          </form>
+        </header>
+
+        <div class="top_modos" role="group" aria-label="Modo de juego">
+          <button type="button" data-top-modo="clasico" aria-pressed="true">
+            Clásico
+          </button>
+          <button type="button" data-top-modo="plus" aria-pressed="false">
+            Plus
+          </button>
+        </div>
+
+        <ol id="lista_top" class="ranking_lista"></ol>
+        <p id="estado_top" class="ranking_estado" role="status"></p>
+      </dialog> 
     </main>
   </body>
 </html>
