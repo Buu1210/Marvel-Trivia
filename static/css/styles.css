@@ -726,9 +726,39 @@ body {
   cursor: default;
 }
 
+/* Botones del resultado: Jugar de nuevo (principal) y Salir (secundario) */
+.acciones_historial {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+#jugar_de_nuevo,
 #salir_historial {
-  justify-self: center;
   min-width: 160px;
+  padding: 10px 20px;
+  border-radius: 0 10px;
+  font: italic 700 1rem Arial, sans-serif;
+  cursor: pointer;
+}
+
+#jugar_de_nuevo {
+  border: 0;
+  background: linear-gradient(90deg, #ffa100, #ff5100);
+  color: #17120a;
+}
+
+#preguntas_clasico #salir_historial {
+  border: 1px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
+}
+
+#jugar_de_nuevo:focus-visible,
+#salir_historial:focus-visible {
+  outline: 2px solid #9eb0ff;
+  outline-offset: 3px;
 }
 
 @media (max-width: 640px) {
