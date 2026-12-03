@@ -21,7 +21,8 @@ CARPETA_BASE = os.path.dirname(os.path.abspath(__file__))
 RUTA_HISTORIAL = os.path.join(CARPETA_BASE, "data", "historial.json")
 RUTA_PREGUNTAS = os.path.join(CARPETA_BASE, "data", "preguntas.json")
 
-MODOS_VALIDOS = ("clasico",)
+MODOS_VALIDOS = ("clasico", "comodines")
+MODOS_JUGABLES = ("clasico",)
 
 app = Flask(__name__)
 
@@ -95,9 +96,11 @@ def iniciar_partida():
 
     alias = datos.get("alias")
     modo = datos.get("modo", "clasico")
-
-    if modo not in MODOS_VALIDOS:
-        return jsonify({"error": "Modo de juego no válido."}), 400
+    
+    if modo not in MODOS_JUGABLES:
+        return jsonify({
+        "error": "Este modo todavía no está disponible."
+    }), 400
 
     try:
         alias = validar_alias(alias)
