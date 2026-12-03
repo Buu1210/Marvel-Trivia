@@ -64,6 +64,6 @@ def seleccionar_preguntas(preguntas=None):
             random.sample(disponibles, cantidad)
         )
 
-    random.shuffle(seleccionadas)
+    
 
     return seleccionadas
