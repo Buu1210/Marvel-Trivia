@@ -15,7 +15,16 @@ from juego.banco import seleccionar_preguntas
 
 
 CARPETA_BASE = os.path.dirname(os.path.abspath(__file__))
-RUTA_HISTORIAL = os.path.join(CARPETA_BASE, "data", "historial.json")
+
+CARPETA_HISTORIAL = os.getenv(
+    "RAILWAY_VOLUME_MOUNT_PATH",
+    os.path.join(CARPETA_BASE, "data")
+)
+
+RUTA_HISTORIAL = os.path.join(
+    CARPETA_HISTORIAL,
+    "historial.json"
+)
 
 MODOS_VALIDOS = ("clasico", "comodines")   # modos que existen en el historial
 MODOS_JUGABLES = ("clasico",)              # modos que ya se pueden jugar
