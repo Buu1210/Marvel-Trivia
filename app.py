@@ -1,9 +1,6 @@
-
 """Servidor Flask de Marvel Trivia."""
 
-import json
 import os
-from random import sample
 
 from flask import Flask, jsonify, render_template, request
 
@@ -28,7 +25,6 @@ RUTA_HISTORIAL = os.path.join(
     CARPETA_HISTORIAL,
     "historial.json"
 )
-RUTA_PREGUNTAS = os.path.join(CARPETA_BASE, "data", "preguntas.json")
 
 MODOS_VALIDOS = ("clasico", "comodines")   # modos que existen en el historial
 MODOS_JUGABLES = ("clasico",)              # modos que ya se pueden jugar
@@ -163,7 +159,6 @@ def responder_pregunta():
         return jsonify({"error": str(error)}), 400
 
 
-
 @app.post("/api/siguiente")
 def siguiente_pregunta():
     """Avanza o guarda la partida cuando termina."""
@@ -219,7 +214,6 @@ def siguiente_pregunta():
         return jsonify({"error": str(error)}), 400
 
 
-
 @app.post("/api/comodin")
 def activar_comodin():
     """Activa una ayuda de la partida."""
@@ -241,40 +235,6 @@ def activar_comodin():
 
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
-
-
-# Ruta temporal. Se eliminará cuando el frontend use las rutas definitivas.
-@app.get("/api/preguntas-demo")
-def preguntas_demo():
-    """Devuelve preguntas para la demostración de la interfaz."""
-
-    try:
-        with open(RUTA_PREGUNTAS, encoding="utf-8") as archivo:
-            banco = json.load(archivo)
-
-        distribucion = [
-            ("facil", 3),
-            ("intermedia", 3),
-            ("dificil", 3),
-            ("muy_dificil", 1)
-        ]
-
-        seleccion = []
-
-        for dificultad, cantidad in distribucion:
-            candidatas = [
-                pregunta for pregunta in banco
-                if pregunta["dificultad"] == dificultad
-            ]
-
-            seleccion.extend(sample(candidatas, cantidad))
-
-        return jsonify(seleccion), 200
-
-    except (OSError, json.JSONDecodeError, ValueError) as error:
-        return jsonify({
-            "error": f"No se pudo cargar el banco de preguntas: {error}"
-        }), 500
 
 
 if __name__ == "__main__":
